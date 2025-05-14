@@ -1,3 +1,4 @@
 {
-	"*.{ts,js,svelte,json,html,scss,yml}": ["prettier --write", "eslint --fix"]
+	"*.{ts,js,svelte,json,html,scss,yml}": ["prettier --write", "eslint --fix"],
+	"*.yml": ["prettier --write", "eslint --fix"]
 }
