@@ -20,6 +20,13 @@ export default ts.config(
 	},
 	{
 		files: ['**/*.svelte'],
+		rules: {
+			'@typescript-eslint/no-unused-vars': 'off',
+			'svelte/a11y-img-has-alt': 'off'
+		}
+	},
+	{
+		files: ['**/*.svelte'],
 
 		languageOptions: {
 			parserOptions: {

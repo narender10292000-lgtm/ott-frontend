@@ -4,7 +4,7 @@
 
 <div class="h-lvh bg-gradient-to-b from-[#282727] to-black text-center px-5 py-10">
 	<div class="text-white bg-red flex justify-between">
-		<p class=" basis-1/4"><img src="/netflix.png" class="h-6 w-6" /></p>
+		<p class=" basis-1/4"><img src="/netflix.png" alt="app-icon" class="h-6 w-6" /></p>
 		<p class="font-medium text-sm/5 basis-1/2">WEBSITE'S NAME</p>
 		<div class="flex gap-4 justify-end ml-auto basis-1/4">
 			<Icon kind="search" />
@@ -37,9 +37,7 @@
 				<!-- <div class=" text-white">Nice border around me!</div> -->
 				<img src="/apple-logo.png" alt="hey" class="top-0 w-[82px] h-[82px]" />
 			</div>
-		
-		
-			{/each}
+		{/each}
 	</div>
 	<!-- <div
 		class="grid grid-cols-[repeat(auto-fit,_minmax(158px,158px))] justify-center items-center gap-6"
