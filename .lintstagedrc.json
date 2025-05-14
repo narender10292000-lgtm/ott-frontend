@@ -3,6 +3,5 @@
 	"*.js": ["prettier --write", "eslint"],
 	"*.svelte": ["prettier --write", "eslint --fix"],
 	"*.json": ["eslint", "prettier --write"],
-	"*.html": ["eslint", "prettier --write"],
-	"*.scss": "prettier --write"
+	"*.html": ["eslint", "prettier --write"]
 }
