@@ -39,7 +39,7 @@
 			</div>
 		{/each}
 	</div>
-	<div>d</div>
+
 	<!-- <div
 		class="grid grid-cols-[repeat(auto-fit,_minmax(158px,158px))] justify-center items-center gap-6"
 	>
