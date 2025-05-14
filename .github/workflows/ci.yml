@@ -1,0 +1,31 @@
+name: Lint and Format Check
+
+on:
+  pull_request:
+    branches:
+      - main  # or the branch you want to trigger the workflow on (e.g., 'develop')
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v2
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v2
+        with:
+          node-version: '16'  # or your Node version
+
+      - name: Install dependencies
+        run: |
+          npm install
+
+      - name: Run linting
+        run: |
+          npx eslint . --fix
+
+      - name: Run Prettier
+        run: |
+          npx prettier --check .
