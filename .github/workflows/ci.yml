@@ -3,7 +3,7 @@ name: Lint and Format Check
 on:
   pull_request:
     branches:
-      - main  # or the branch you want to trigger the workflow on (e.g., 'develop')
+      - main # or the branch you want to trigger the workflow on (e.g., 'develop')
 
 jobs:
   lint:
@@ -16,7 +16,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v2
         with:
-          node-version: 22  # or your Node version
+          node-version: 22 # or your Node version
 
       - name: Install dependencies
         run: |
