@@ -1,0 +1,600 @@
+[
+	{
+		"title": "Avengers: Endgame",
+		"genre": "Superhero",
+		"description": "The Avengers assemble one final time to reverse the snap and restore balance to the universe in an all-out battle against Thanos.",
+		"release_date": "2019-04-26",
+		"ott_release_date": "2019-12-11",
+		"director": "Anthony Russo, Joe Russo",
+		"music_director": "Alan Silvestri",
+		"cast": {
+			"actor": "Robert Downey Jr.",
+			"actress": "Scarlett Johansson"
+		},
+		"images": {
+			"poster": "https://image.tmdb.org/t/p/w500/or06FN3Dka5tukK1e9sl16pB3iy.jpg",
+			"still1": "https://image.tmdb.org/t/p/w1280/7RyHsO4yDXtBv1zUU3mTpHeQ0d5.jpg",
+			"still2": "https://image.tmdb.org/t/p/w1280/kKxw4N6L5F3fW4Q8AMzvB9c8L7f.jpg"
+		},
+		"ottLogos": ["disney-hotstar", "prime"],
+		"trailer_url": "https://www.youtube.com/watch?v=TcMBFSGVi1c",
+		"rating": 8.4,
+		"certification": "U/A",
+		"languages": ["English"]
+	},
+	{
+		"title": "Spider-Man: No Way Home",
+		"genre": "Action",
+		"description": "Peter Parker asks Doctor Strange for help after his identity is revealed, but the spell opens the multiverse and brings in dangerous villains.",
+		"release_date": "2021-12-17",
+		"ott_release_date": "2022-03-22",
+		"director": "Jon Watts",
+		"music_director": "Michael Giacchino",
+		"cast": {
+			"actor": "Tom Holland",
+			"actress": "Zendaya"
+		},
+		"images": {
+			"poster": "https://image.tmdb.org/t/p/w500/1g0dhYtq4irTY1GPXvft6k4YLjm.jpg",
+			"still1": "https://image.tmdb.org/t/p/w1280/iQFcwSGbZXMkeyKrxbPnwnRo5fl.jpg",
+			"still2": "https://image.tmdb.org/t/p/w1280/14QbnygCuTO0vl7CAFmPf1fgZfV.jpg"
+		},
+		"ottLogos": ["netflix", "prime"],
+		"trailer_url": "https://www.youtube.com/watch?v=rt-2cxAiPJk",
+		"rating": 8.2,
+		"certification": "U/A",
+		"languages": ["English"]
+	},
+	{
+		"title": "Black Panther: Wakanda Forever",
+		"genre": "Adventure",
+		"description": "The people of Wakanda fight to protect their nation after King T'Challa's passing while facing a powerful new force from the sea.",
+		"release_date": "2022-11-11",
+		"ott_release_date": "2023-02-01",
+		"director": "Ryan Coogler",
+		"music_director": "Ludwig Goransson",
+		"cast": {
+			"actor": "Tenoch Huerta",
+			"actress": "Letitia Wright"
+		},
+		"images": {
+			"poster": "https://image.tmdb.org/t/p/w500/sv1xJUazXeYqALzczSZ3O6nkH75.jpg",
+			"still1": "https://image.tmdb.org/t/p/w1280/xDMIl84Qo5Tsu62c9DGWhmPI67A.jpg",
+			"still2": "https://image.tmdb.org/t/p/w1280/9BBTo63ANSmhC4e6r62OJFuK2GL.jpg"
+		},
+		"ottLogos": ["disney-hotstar", "apple-tv"],
+		"trailer_url": "https://www.youtube.com/watch?v=_Z3QKkl1WyM",
+		"rating": 6.7,
+		"certification": "U/A",
+		"languages": ["English"]
+	},
+	{
+		"title": "Iron Man",
+		"genre": "Action",
+		"description": "Tony Stark builds the first Iron Man suit and begins the journey that launches the Avengers era.",
+		"release_date": "2008-05-02",
+		"ott_release_date": "2020-01-10",
+		"director": "Jon Favreau",
+		"music_director": "Ramin Djawadi",
+		"cast": {
+			"actor": "Robert Downey Jr.",
+			"actress": "Gwyneth Paltrow"
+		},
+		"images": {
+			"poster": "https://image.tmdb.org/t/p/w500/78lPtwv72eTNqFW9COBYI0dWDJa.jpg",
+			"still1": "https://image.tmdb.org/t/p/w1280/7RyHsO4yDXtBv1zUU3mTpHeQ0d5.jpg",
+			"still2": "https://image.tmdb.org/t/p/w1280/iQFcwSGbZXMkeyKrxbPnwnRo5fl.jpg"
+		},
+		"ottLogos": ["disney-hotstar", "prime"],
+		"trailer_url": "https://www.youtube.com/watch?v=8ugaeA-nMTc",
+		"rating": 7.9,
+		"certification": "U/A",
+		"languages": ["English"]
+	},
+	{
+		"title": "Captain America: The First Avenger",
+		"genre": "Adventure",
+		"description": "Steve Rogers transforms into Captain America and battles Hydra during World War II.",
+		"release_date": "2011-07-22",
+		"ott_release_date": "2020-02-14",
+		"director": "Joe Johnston",
+		"music_director": "Alan Silvestri",
+		"cast": {
+			"actor": "Chris Evans",
+			"actress": "Hayley Atwell"
+		},
+		"images": {
+			"poster": "https://image.tmdb.org/t/p/w500/vSNxAJTlD0r02V9sPYpOjqDZXUK.jpg",
+			"still1": "https://image.tmdb.org/t/p/w1280/xDMIl84Qo5Tsu62c9DGWhmPI67A.jpg",
+			"still2": "https://image.tmdb.org/t/p/w1280/14QbnygCuTO0vl7CAFmPf1fgZfV.jpg"
+		},
+		"ottLogos": ["disney-hotstar", "netflix"],
+		"trailer_url": "https://www.youtube.com/watch?v=JerVrbLldXw",
+		"rating": 6.9,
+		"certification": "U/A",
+		"languages": ["English"]
+	},
+	{
+		"title": "Thor: Ragnarok",
+		"genre": "Fantasy",
+		"description": "Thor teams up with Hulk and Valkyrie to stop Hela and save Asgard from destruction.",
+		"release_date": "2017-11-03",
+		"ott_release_date": "2020-03-06",
+		"director": "Taika Waititi",
+		"music_director": "Mark Mothersbaugh",
+		"cast": {
+			"actor": "Chris Hemsworth",
+			"actress": "Tessa Thompson"
+		},
+		"images": {
+			"poster": "https://image.tmdb.org/t/p/w500/rzRwTcFvttcN1ZpX2xv4j3tSdJu.jpg",
+			"still1": "https://image.tmdb.org/t/p/w1280/9BBTo63ANSmhC4e6r62OJFuK2GL.jpg",
+			"still2": "https://image.tmdb.org/t/p/w1280/3G1Q5xF40HkUBJXxt2DQgQzKTp5.jpg"
+		},
+		"ottLogos": ["disney-hotstar", "sonyliv"],
+		"trailer_url": "https://www.youtube.com/watch?v=ue80QwXMRHg",
+		"rating": 7.9,
+		"certification": "U/A",
+		"languages": ["English"]
+	},
+	{
+		"title": "Doctor Strange",
+		"genre": "Mystic",
+		"description": "A brilliant surgeon discovers the mystic arts and protects Earth from interdimensional threats.",
+		"release_date": "2016-11-04",
+		"ott_release_date": "2020-04-10",
+		"director": "Scott Derrickson",
+		"music_director": "Michael Giacchino",
+		"cast": {
+			"actor": "Benedict Cumberbatch",
+			"actress": "Rachel McAdams"
+		},
+		"images": {
+			"poster": "https://image.tmdb.org/t/p/w500/uGBVj3bEbCoZbDjjl9wTxcygko1.jpg",
+			"still1": "https://image.tmdb.org/t/p/w1280/7RyHsO4yDXtBv1zUU3mTpHeQ0d5.jpg",
+			"still2": "https://image.tmdb.org/t/p/w1280/xDMIl84Qo5Tsu62c9DGWhmPI67A.jpg"
+		},
+		"ottLogos": ["disney-hotstar", "prime"],
+		"trailer_url": "https://www.youtube.com/watch?v=HSzx-zryEgM",
+		"rating": 7.5,
+		"certification": "U/A",
+		"languages": ["English"]
+	},
+	{
+		"title": "Black Widow",
+		"genre": "Spy Action",
+		"description": "Natasha Romanoff confronts her past and takes down the Red Room in a high-stakes mission.",
+		"release_date": "2021-07-09",
+		"ott_release_date": "2021-10-06",
+		"director": "Cate Shortland",
+		"music_director": "Lorne Balfe",
+		"cast": {
+			"actor": "David Harbour",
+			"actress": "Scarlett Johansson"
+		},
+		"images": {
+			"poster": "https://image.tmdb.org/t/p/w500/qAZ0pzat24kLdO3o8ejmbLxyOac.jpg",
+			"still1": "https://image.tmdb.org/t/p/w1280/iQFcwSGbZXMkeyKrxbPnwnRo5fl.jpg",
+			"still2": "https://image.tmdb.org/t/p/w1280/14QbnygCuTO0vl7CAFmPf1fgZfV.jpg"
+		},
+		"ottLogos": ["disney-hotstar", "zee5"],
+		"trailer_url": "https://www.youtube.com/watch?v=Fp9pNPdNwjI",
+		"rating": 6.7,
+		"certification": "U/A",
+		"languages": ["English"]
+	},
+	{
+		"title": "Guardians of the Galaxy Vol. 2",
+		"genre": "Sci-Fi",
+		"description": "The Guardians uncover Peter Quill's origin while trying to stay together as a family.",
+		"release_date": "2017-05-05",
+		"ott_release_date": "2020-05-08",
+		"director": "James Gunn",
+		"music_director": "Tyler Bates",
+		"cast": {
+			"actor": "Chris Pratt",
+			"actress": "Zoe Saldana"
+		},
+		"images": {
+			"poster": "https://image.tmdb.org/t/p/w500/y4MBh0EjBlMuOzv9axM4qJlmhzz.jpg",
+			"still1": "https://image.tmdb.org/t/p/w1280/9BBTo63ANSmhC4e6r62OJFuK2GL.jpg",
+			"still2": "https://image.tmdb.org/t/p/w1280/3G1Q5xF40HkUBJXxt2DQgQzKTp5.jpg"
+		},
+		"ottLogos": ["disney-hotstar", "netflix"],
+		"trailer_url": "https://www.youtube.com/watch?v=dW1BIid8Osg",
+		"rating": 7.6,
+		"certification": "U/A",
+		"languages": ["English"]
+	},
+	{
+		"title": "Ant-Man",
+		"genre": "Heist",
+		"description": "Scott Lang becomes Ant-Man and uses size-changing tech to pull off an impossible heist.",
+		"release_date": "2015-07-17",
+		"ott_release_date": "2020-06-19",
+		"director": "Peyton Reed",
+		"music_director": "Christophe Beck",
+		"cast": {
+			"actor": "Paul Rudd",
+			"actress": "Evangeline Lilly"
+		},
+		"images": {
+			"poster": "https://image.tmdb.org/t/p/w500/rS97hUJ1otKTTripGwQ0ujbuIri.jpg",
+			"still1": "https://image.tmdb.org/t/p/w1280/7RyHsO4yDXtBv1zUU3mTpHeQ0d5.jpg",
+			"still2": "https://image.tmdb.org/t/p/w1280/xDMIl84Qo5Tsu62c9DGWhmPI67A.jpg"
+		},
+		"ottLogos": ["disney-hotstar", "prime"],
+		"trailer_url": "https://www.youtube.com/watch?v=pWdKf3MneyI",
+		"rating": 7.3,
+		"certification": "U/A",
+		"languages": ["English"]
+	},
+	{
+		"title": "Captain America: Civil War",
+		"genre": "Action",
+		"description": "The Avengers split into rival factions as ideological conflicts turn into a personal war.",
+		"release_date": "2016-05-06",
+		"ott_release_date": "2020-07-03",
+		"director": "Anthony Russo, Joe Russo",
+		"music_director": "Henry Jackman",
+		"cast": {
+			"actor": "Chris Evans",
+			"actress": "Scarlett Johansson"
+		},
+		"images": {
+			"poster": "https://image.tmdb.org/t/p/w500/rAGiXaUfPzY7CDEyNKUofk3Kw2e.jpg",
+			"still1": "https://image.tmdb.org/t/p/w1280/14QbnygCuTO0vl7CAFmPf1fgZfV.jpg",
+			"still2": "https://image.tmdb.org/t/p/w1280/3G1Q5xF40HkUBJXxt2DQgQzKTp5.jpg"
+		},
+		"ottLogos": ["disney-hotstar", "apple-tv"],
+		"trailer_url": "https://www.youtube.com/watch?v=dKrVegVI0Us",
+		"rating": 7.8,
+		"certification": "U/A",
+		"languages": ["English"]
+	},
+	{
+		"title": "Avengers: Infinity War",
+		"genre": "Superhero",
+		"description": "Earth's mightiest heroes unite with the Guardians to stop Thanos from collecting all stones.",
+		"release_date": "2018-04-27",
+		"ott_release_date": "2020-08-14",
+		"director": "Anthony Russo, Joe Russo",
+		"music_director": "Alan Silvestri",
+		"cast": {
+			"actor": "Robert Downey Jr.",
+			"actress": "Elizabeth Olsen"
+		},
+		"images": {
+			"poster": "https://image.tmdb.org/t/p/w500/7WsyChQLEftFiDOVTGkv3hFpyyt.jpg",
+			"still1": "https://image.tmdb.org/t/p/w1280/7RyHsO4yDXtBv1zUU3mTpHeQ0d5.jpg",
+			"still2": "https://image.tmdb.org/t/p/w1280/9BBTo63ANSmhC4e6r62OJFuK2GL.jpg"
+		},
+		"ottLogos": ["disney-hotstar", "netflix"],
+		"trailer_url": "https://www.youtube.com/watch?v=6ZfuNTqbHE8",
+		"rating": 8.4,
+		"certification": "U/A",
+		"languages": ["English"]
+	},
+	{
+		"title": "Captain Marvel",
+		"genre": "Sci-Fi",
+		"description": "Carol Danvers discovers her cosmic powers and becomes one of the universe's strongest heroes.",
+		"release_date": "2019-03-08",
+		"ott_release_date": "2020-09-18",
+		"director": "Anna Boden, Ryan Fleck",
+		"music_director": "Pinar Toprak",
+		"cast": {
+			"actor": "Samuel L. Jackson",
+			"actress": "Brie Larson"
+		},
+		"images": {
+			"poster": "https://image.tmdb.org/t/p/w500/AtsgWhDnHTq68L0lLsUrCnM7TjG.jpg",
+			"still1": "https://image.tmdb.org/t/p/w1280/xDMIl84Qo5Tsu62c9DGWhmPI67A.jpg",
+			"still2": "https://image.tmdb.org/t/p/w1280/iQFcwSGbZXMkeyKrxbPnwnRo5fl.jpg"
+		},
+		"ottLogos": ["disney-hotstar", "prime"],
+		"trailer_url": "https://www.youtube.com/watch?v=Z1BCujX3pw8",
+		"rating": 6.8,
+		"certification": "U/A",
+		"languages": ["English"]
+	},
+	{
+		"title": "Shang-Chi and the Legend of the Ten Rings",
+		"genre": "Martial Arts",
+		"description": "Shang-Chi confronts his past and claims his destiny in an epic battle over the Ten Rings.",
+		"release_date": "2021-09-03",
+		"ott_release_date": "2021-11-12",
+		"director": "Destin Daniel Cretton",
+		"music_director": "Joel P. West",
+		"cast": {
+			"actor": "Simu Liu",
+			"actress": "Awkwafina"
+		},
+		"images": {
+			"poster": "https://image.tmdb.org/t/p/w500/1BIoJGKbXjdFDAqUEiA2VHqkK1Z.jpg",
+			"still1": "https://image.tmdb.org/t/p/w1280/14QbnygCuTO0vl7CAFmPf1fgZfV.jpg",
+			"still2": "https://image.tmdb.org/t/p/w1280/3G1Q5xF40HkUBJXxt2DQgQzKTp5.jpg"
+		},
+		"ottLogos": ["disney-hotstar", "jio-hotstar"],
+		"trailer_url": "https://www.youtube.com/watch?v=8YjFbMbfXaQ",
+		"rating": 7.4,
+		"certification": "U/A",
+		"languages": ["English"]
+	},
+	{
+		"title": "Eternals",
+		"genre": "Epic",
+		"description": "Immortal beings emerge from the shadows to protect Earth from an ancient cosmic threat.",
+		"release_date": "2021-11-05",
+		"ott_release_date": "2022-01-12",
+		"director": "Chloe Zhao",
+		"music_director": "Ramin Djawadi",
+		"cast": {
+			"actor": "Richard Madden",
+			"actress": "Gemma Chan"
+		},
+		"images": {
+			"poster": "https://image.tmdb.org/t/p/w500/bcCBq9N1EMo3daNIjWJ8kYvrQm6.jpg",
+			"still1": "https://image.tmdb.org/t/p/w1280/xDMIl84Qo5Tsu62c9DGWhmPI67A.jpg",
+			"still2": "https://image.tmdb.org/t/p/w1280/9BBTo63ANSmhC4e6r62OJFuK2GL.jpg"
+		},
+		"ottLogos": ["disney-hotstar", "zee5"],
+		"trailer_url": "https://www.youtube.com/watch?v=x_me3xsvDgk",
+		"rating": 6.3,
+		"certification": "U/A",
+		"languages": ["English"]
+	},
+	{
+		"title": "Doctor Strange in the Multiverse of Madness",
+		"genre": "Mystic",
+		"description": "Strange teams up with new allies to navigate dangerous multiversal realities.",
+		"release_date": "2022-05-06",
+		"ott_release_date": "2022-06-22",
+		"director": "Sam Raimi",
+		"music_director": "Danny Elfman",
+		"cast": {
+			"actor": "Benedict Cumberbatch",
+			"actress": "Elizabeth Olsen"
+		},
+		"images": {
+			"poster": "https://image.tmdb.org/t/p/w500/9Gtg2DzBhmYamXBS1hKAhiwbBKS.jpg",
+			"still1": "https://image.tmdb.org/t/p/w1280/7RyHsO4yDXtBv1zUU3mTpHeQ0d5.jpg",
+			"still2": "https://image.tmdb.org/t/p/w1280/14QbnygCuTO0vl7CAFmPf1fgZfV.jpg"
+		},
+		"ottLogos": ["disney-hotstar", "apple-tv"],
+		"trailer_url": "https://www.youtube.com/watch?v=aWzlQ2N6qqg",
+		"rating": 6.9,
+		"certification": "U/A",
+		"languages": ["English"]
+	},
+	{
+		"title": "Thor: Love and Thunder",
+		"genre": "Fantasy",
+		"description": "Thor embarks on a new journey and teams up with Mighty Thor to stop Gorr the God Butcher.",
+		"release_date": "2022-07-08",
+		"ott_release_date": "2022-09-08",
+		"director": "Taika Waititi",
+		"music_director": "Michael Giacchino",
+		"cast": {
+			"actor": "Chris Hemsworth",
+			"actress": "Natalie Portman"
+		},
+		"images": {
+			"poster": "https://image.tmdb.org/t/p/w500/pIkRyD18kl4FhoCNQuWxWu5cBLM.jpg",
+			"still1": "https://image.tmdb.org/t/p/w1280/9BBTo63ANSmhC4e6r62OJFuK2GL.jpg",
+			"still2": "https://image.tmdb.org/t/p/w1280/3G1Q5xF40HkUBJXxt2DQgQzKTp5.jpg"
+		},
+		"ottLogos": ["disney-hotstar", "prime"],
+		"trailer_url": "https://www.youtube.com/watch?v=tgB1wUcmbbw",
+		"rating": 6.2,
+		"certification": "U/A",
+		"languages": ["English"]
+	},
+	{
+		"title": "Ant-Man and the Wasp: Quantumania",
+		"genre": "Sci-Fi",
+		"description": "Scott Lang and his family dive into the Quantum Realm and face the time-bending Kang.",
+		"release_date": "2023-02-17",
+		"ott_release_date": "2023-05-17",
+		"director": "Peyton Reed",
+		"music_director": "Christophe Beck",
+		"cast": {
+			"actor": "Paul Rudd",
+			"actress": "Evangeline Lilly"
+		},
+		"images": {
+			"poster": "https://image.tmdb.org/t/p/w500/ngl2FKBlU4fhbdsrtdom9LVLBXw.jpg",
+			"still1": "https://image.tmdb.org/t/p/w1280/xDMIl84Qo5Tsu62c9DGWhmPI67A.jpg",
+			"still2": "https://image.tmdb.org/t/p/w1280/iQFcwSGbZXMkeyKrxbPnwnRo5fl.jpg"
+		},
+		"ottLogos": ["disney-hotstar", "jio-hotstar"],
+		"trailer_url": "https://www.youtube.com/watch?v=ZlNFpri-Y40",
+		"rating": 6.1,
+		"certification": "U/A",
+		"languages": ["English"]
+	},
+	{
+		"title": "Guardians of the Galaxy Vol. 3",
+		"genre": "Sci-Fi",
+		"description": "The Guardians risk everything to save Rocket and protect their found family once again.",
+		"release_date": "2023-05-05",
+		"ott_release_date": "2023-08-02",
+		"director": "James Gunn",
+		"music_director": "John Murphy",
+		"cast": {
+			"actor": "Chris Pratt",
+			"actress": "Zoe Saldana"
+		},
+		"images": {
+			"poster": "https://image.tmdb.org/t/p/w500/r2J02Z2OpNTctfOSN1Ydgii51I3.jpg",
+			"still1": "https://image.tmdb.org/t/p/w1280/14QbnygCuTO0vl7CAFmPf1fgZfV.jpg",
+			"still2": "https://image.tmdb.org/t/p/w1280/3G1Q5xF40HkUBJXxt2DQgQzKTp5.jpg"
+		},
+		"ottLogos": ["disney-hotstar", "netflix"],
+		"trailer_url": "https://www.youtube.com/watch?v=u3V5KDHRQvk",
+		"rating": 7.9,
+		"certification": "U/A",
+		"languages": ["English"]
+	},
+	{
+		"title": "The Marvels",
+		"genre": "Superhero",
+		"description": "Captain Marvel, Monica Rambeau, and Kamala Khan team up when their powers become entangled.",
+		"release_date": "2023-11-10",
+		"ott_release_date": "2024-02-07",
+		"director": "Nia DaCosta",
+		"music_director": "Laura Karpman",
+		"cast": {
+			"actor": "Samuel L. Jackson",
+			"actress": "Brie Larson"
+		},
+		"images": {
+			"poster": "https://image.tmdb.org/t/p/w500/9GBhzXMFjgcZ3FdR9w3bUMMTps5.jpg",
+			"still1": "https://image.tmdb.org/t/p/w1280/7RyHsO4yDXtBv1zUU3mTpHeQ0d5.jpg",
+			"still2": "https://image.tmdb.org/t/p/w1280/iQFcwSGbZXMkeyKrxbPnwnRo5fl.jpg"
+		},
+		"ottLogos": ["disney-hotstar", "zee5"],
+		"trailer_url": "https://www.youtube.com/watch?v=wS_qbDztHVQ",
+		"rating": 5.9,
+		"certification": "U/A",
+		"languages": ["English"]
+	},
+	{
+		"title": "Deadpool & Wolverine",
+		"genre": "Action Comedy",
+		"description": "Deadpool pulls Wolverine into a chaotic multiversal mission full of mayhem and surprises.",
+		"release_date": "2024-07-26",
+		"ott_release_date": "2024-10-25",
+		"director": "Shawn Levy",
+		"music_director": "Rob Simonsen",
+		"cast": {
+			"actor": "Ryan Reynolds",
+			"actress": "Emma Corrin"
+		},
+		"images": {
+			"poster": "https://image.tmdb.org/t/p/w500/8cdWjvZQUExUUTzyp4t6EDMubfO.jpg",
+			"still1": "https://image.tmdb.org/t/p/w1280/9BBTo63ANSmhC4e6r62OJFuK2GL.jpg",
+			"still2": "https://image.tmdb.org/t/p/w1280/xDMIl84Qo5Tsu62c9DGWhmPI67A.jpg"
+		},
+		"ottLogos": ["disney-hotstar", "prime"],
+		"trailer_url": "https://www.youtube.com/watch?v=73_1biulkYk",
+		"rating": 7.8,
+		"certification": "A",
+		"languages": ["English"]
+	},
+	{
+		"title": "RRR",
+		"genre": "Historical Action",
+		"description": "In 1920s colonial India, two fierce revolutionaries are drawn into a collision course that changes both their lives. A mission to rescue a kidnapped tribal girl turns into a larger war against imperial power. Their friendship forms through extraordinary action set pieces, but each carries a secret loyalty. As truth and duty collide, betrayal gives way to sacrifice and brotherhood. The film blends mythic heroism, emotional drama, and thunderous spectacle. It celebrates resistance, identity, and unity against oppression.",
+		"release_date": "2022-03-25",
+		"ott_release_date": "2022-05-20",
+		"director": "S. S. Rajamouli",
+		"music_director": "M. M. Keeravani",
+		"cast": {
+			"actor": "N. T. Rama Rao Jr.",
+			"actress": "Alia Bhatt"
+		},
+		"images": {
+			"poster": "https://wall.alphacoders.com/big.php?i=1262278",
+			"still1": "https://encrypted-tbn3.gstatic.com/images?q=tbn:ANd9GcRx0wTDoneV8OuMM6hNfD7vfibB_jt6FcCL-u8H2DljlRXgGCoG",
+			"still2": "https://variety.com/wp-content/uploads/2022/04/Ram-Charan-RRR.jpg?w=1000&h=563&crop=1"
+		},
+		"ottLogos": ["netflix", "zee5"],
+		"trailer_url": "https://www.youtube.com/watch?v=OsU0CGZoV8E",
+		"rating": 7.9,
+		"certification": "U/A",
+		"languages": ["Telugu", "Hindi", "Tamil"]
+	},
+	{
+		"title": "KGF: Chapter 2",
+		"genre": "Action Drama",
+		"description": "Rocky has taken control of Kolar Gold Fields, but power invites enemies from every direction. The central government, rival gangs, and a relentless assassin all close in on his empire. As he fights to retain authority, his personal promise to his mother drives every brutal choice. Political intrigue and mass rebellion intensify the war around him. The sequel expands the scale with larger battles, heavier stakes, and mythic ambition. At its core, it is a story about legacy, fear, and the cost of becoming a legend.",
+		"release_date": "2022-04-14",
+		"ott_release_date": "2022-06-03",
+		"director": "Prashanth Neel",
+		"music_director": "Ravi Basrur",
+		"cast": {
+			"actor": "Yash",
+			"actress": "Srinidhi Shetty"
+		},
+		"images": {
+			"poster": "https://upload.wikimedia.org/wikipedia/en/d/dc/K.G.F_Chapter_2.jpg",
+			"still1": "https://i.ytimg.com/vi/JKa05nyUmuQ/maxresdefault.jpg",
+			"still2": "https://i.ytimg.com/vi/JKa05nyUmuQ/hqdefault.jpg"
+		},
+		"ottLogos": ["prime", "jio-hotstar"],
+		"trailer_url": "https://www.youtube.com/watch?v=GUfN5bGBNnA",
+		"rating": 8.2,
+		"certification": "U/A",
+		"languages": ["Kannada", "Hindi", "Telugu", "Tamil"]
+	},
+	{
+		"title": "Jawan",
+		"genre": "Action Thriller",
+		"description": "A masked vigilante executes high-risk operations that expose corruption at multiple levels. Behind each mission lies a deeper personal history tied to injustice and loss. He forms an unusual team and turns spectacle into a message for ordinary citizens. A determined officer and a powerful arms dealer push him toward a final confrontation. The film mixes mass action, emotional flashbacks, and political commentary. It asks what justice means when the system itself is compromised.",
+		"release_date": "2023-09-07",
+		"ott_release_date": "2023-11-02",
+		"director": "Atlee",
+		"music_director": "Anirudh Ravichander",
+		"cast": {
+			"actor": "Shah Rukh Khan",
+			"actress": "Nayanthara"
+		},
+		"images": {
+			"poster": "https://upload.wikimedia.org/wikipedia/en/3/39/Jawan_film_poster.jpg",
+			"still1": "https://i.ytimg.com/vi/MWOlnZSnXJo/maxresdefault.jpg",
+			"still2": "https://i.ytimg.com/vi/MWOlnZSnXJo/hqdefault.jpg"
+		},
+		"ottLogos": ["netflix", "sonyliv"],
+		"trailer_url": "https://www.youtube.com/watch?v=gqnBNZiGcLs",
+		"rating": 7.1,
+		"certification": "U/A",
+		"languages": ["Hindi", "Tamil", "Telugu"]
+	},
+	{
+		"title": "Pathaan",
+		"genre": "Spy Action",
+		"description": "A former intelligence operative is called back when a rogue threat targets national security. The mission quickly escalates into a global chase involving betrayal, bio-weapons, and hidden agendas. A rival agent enters the field, turning conflict into uneasy alliance. As the clock runs out, every action risks geopolitical disaster. The film delivers globe-trotting espionage with high-speed stunts and emotional beats. It reintroduces an old-school spy hero for a new cinematic universe.",
+		"release_date": "2023-01-25",
+		"ott_release_date": "2023-03-22",
+		"director": "Siddharth Anand",
+		"music_director": "Vishal-Shekhar",
+		"cast": {
+			"actor": "Shah Rukh Khan",
+			"actress": "Deepika Padukone"
+		},
+		"images": {
+			"poster": "https://upload.wikimedia.org/wikipedia/en/c/c3/Pathaan_film_poster.jpg",
+			"still1": "https://i.ytimg.com/vi/vqu4z34wENw/maxresdefault.jpg",
+			"still2": "https://i.ytimg.com/vi/vqu4z34wENw/hqdefault.jpg"
+		},
+		"ottLogos": ["prime", "jio-hotstar"],
+		"trailer_url": "https://www.youtube.com/watch?v=vqu4z34wENw",
+		"rating": 5.9,
+		"certification": "U/A",
+		"languages": ["Hindi"]
+	},
+	{
+		"title": "Baahubali 2: The Conclusion",
+		"genre": "Epic",
+		"description": "The mystery of why Katappa killed Baahubali unfolds through a sweeping royal saga. Amarendra's rise, his love story, and court politics ignite betrayal within Mahishmati. Years later, Mahendra returns to reclaim his legacy and free the kingdom. War erupts on a colossal scale as loyalties are tested in public and private. The film combines emotional tragedy with grand visual storytelling. It concludes a two-part epic about honor, power, and rightful leadership.",
+		"release_date": "2017-04-28",
+		"ott_release_date": "2017-07-08",
+		"director": "S. S. Rajamouli",
+		"music_director": "M. M. Keeravani",
+		"cast": {
+			"actor": "Prabhas",
+			"actress": "Anushka Shetty"
+		},
+		"images": {
+			"poster": "https://upload.wikimedia.org/wikipedia/en/f/f9/Baahubali_2_The_Conclusion_poster.jpg",
+			"still1": "https://i.ytimg.com/vi/G62HrubdD6o/maxresdefault.jpg",
+			"still2": "https://i.ytimg.com/vi/G62HrubdD6o/hqdefault.jpg"
+		},
+		"ottLogos": ["netflix", "zee5"],
+		"trailer_url": "https://www.youtube.com/watch?v=254QLBZ10lM",
+		"rating": 8.2,
+		"certification": "U/A",
+		"languages": ["Telugu", "Hindi", "Tamil"]
+	}
+]

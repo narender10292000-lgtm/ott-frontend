@@ -1,73 +1,79 @@
 <script lang="ts">
-	import Icon from '$lib/components/Icon.svelte';
+	import { onMount } from 'svelte';
+	import { toast } from 'svelte-sonner';
+	import OttCard from '$lib/components/OttCard.svelte';
+	import type { platform } from '$lib';
+	import type { PageData } from './$types';
+	export let data: PageData;
+	let ottList = [
+		{ name: 'Netflix', logo: '/netflix.png', tags: ['Thriller', 'Drama'] },
+		{ name: 'Amazon Prime', logo: '/prime.png', tags: ['Action', 'Sci-Fi'] },
+		{ name: 'JioHotstar', logo: '/jio-hotstar.png', tags: ['Sports', 'Reality'] },
+		{ name: 'Sony LIV', logo: '/sonyliv.png', tags: ['Comedy', 'Crime'] },
+		{ name: 'ZEE5', logo: '/zee5.png', tags: ['Romance', 'Horror'] },
+		{ name: 'Apple TV+', logo: '/apple-tv.png', tags: ['Drama', 'Sci-Fi'] },
+		{ name: 'Aha', logo: '/aha.png', tags: ['Telugu', 'Comedy'] }
+	];
+	let platforms: platform[] = data.platformsList ?? [];
+
+	onMount(() => {
+		if (data.loadError) {
+			toast.error('Failed to load platforms. Please try again later.');
+		}
+	});
 </script>
 
-<div class="h-lvh bg-gradient-to-b from-[#282727] to-black text-center px-5 py-10">
-	<div class="text-white bg-red flex justify-between">
-		<p class=" basis-1/4"><img src="/netflix.png" alt="app-icon" class="h-6 w-6" /></p>
-		<p class="font-medium text-sm/5 basis-1/2">WEBSITE'S NAME</p>
-		<div class="flex gap-4 justify-end ml-auto basis-1/4">
-			<Icon kind="search" />
-			<Icon kind="info" />
-		</div>
-	</div>
-	<p class="font-medium text-base/5 text-[#FFFFFF66] mt-7 mb-8 mx-10 text-center">
-		Explore the Latest Hits on Your Favorite OTT
-		<!-- Explore all the Recent Movies now in all OOT’s -->
-	</p>
-	<!-- background: linear-gradient(360deg, #940000 0%, #282727 100%); -->
-
-	<!-- <div
-		class="w-[158px] h-[142px] rounded-[20px] border bg-gradient-to-b from-[#ffffff33] to-[#99999933]
-"
-	></div> -->
-	<div
-		class="grid grid-cols-[repeat(auto-fit,_minmax(158px,158px))] justify-center items-center gap-6"
-	>
-		{#each { length: 8 } as i}
-			<div class="w-[158px] h-[142px] rounded-[20px] relative p-8 cursor-pointer">
-				<div
-					class="absolute -inset-px bg-gradient-to-b from-[#ffffff33] to-[#99999933] rounded-[20px]"
-					aria-hidden="true"
-				></div>
-				<div
-					class="absolute inset-0 rounded-[20px] bg-gradient-to-b from-[#ffffff33] to-[#99999933]"
-					aria-hidden="true"
-				></div>
-				<!-- <div class=" text-white">Nice border around me!</div> -->
-				<img src="/apple-logo.png" alt="hey" class="top-0 w-[82px] h-[82px]" />
+<main class="relative px-4 pb-6 sm:px-6 lg:px-12 lg:pb-10">
+	<div class="mx-auto max-w-6xl">
+		<section class="mb-6">
+			<!-- headline -->
+			<div class="space-y-3 mt-1">
+				<p class="text-xl font-light italic text-white/40 sm:text-2xl lg:text-3xl">
+					"Not sure what to watch?"
+				</p>
+				<h1
+					class="bg-gradient-to-r from-[#f0b865] via-[#ffd080] to-[#c87d2a] bg-clip-text text-4xl font-extrabold leading-tight text-transparent sm:text-5xl lg:text-6xl"
+				>
+					We've got you covered.
+				</h1>
 			</div>
-		{/each}
-	</div>
 
-	<!-- <div
-		class="grid grid-cols-[repeat(auto-fit,_minmax(158px,158px))] justify-center items-center gap-6"
-	>
-		{#each [1, 2, 3, 4, 5, 6] as i}
-			<div class="w-[158px] h-[142px] rounded-[20px] relative p-8">
+			<!-- amber accent line -->
+			<div class="mt-5 h-px w-16 bg-gradient-to-r from-[#e8a145]/60 to-transparent"></div>
+
+			<!-- stats -->
+			<div class="mt-5 flex items-center gap-2">
 				<div
-					class="absolute -inset-px bg-gradient-to-b from-[#ffffff33] to-[#99999933] rounded-[20px]"
-					aria-hidden="true"
-				></div>
+					class="flex items-baseline gap-1.5 rounded-lg border border-[#1e1e2c] bg-[#111118] px-3 py-1.5"
+				>
+					<span class="text-sm font-bold text-white">{ottList.length}</span>
+					<span class="text-[10px] uppercase tracking-wider text-[#3e3e56]">platforms</span>
+				</div>
 				<div
-					class="absolute inset-0 rounded-[20px] bg-gradient-to-b from-[#ffffff33] to-[#99999933]"
-					aria-hidden="true"
-				></div>
-				---<div class=" text-white">Nice border around me!</div>
-				<img src="/apple-logo.png" alt="hey" class="top-0 w-[82px] h-[82px]" />
+					class="flex items-center gap-2 rounded-lg border border-[#1e1e2c] bg-[#111118] px-3 py-1.5"
+				>
+					<span class="h-1.5 w-1.5 rounded-full bg-[#e8a145]"></span>
+					<span class="text-[10px] uppercase tracking-wider text-[#3e3e56]">Updated daily</span>
+				</div>
 			</div>
-		{/each}
-	</div> -->
-</div>
+		</section>
 
-<style>
-	/* .gradient-border {
-		width: 300px;
-		height: 200px;
-		padding: 20px;
-		border: 10px solid transparent; Set the width of the border 
-		border-image: linear-gradient(to right, red, yellow, green, blue); Apply gradient 
-		 border-image-slice: 24px; 
-		background-color: transparent; Set the background color inside the element 
-	/* }     */
-</style>
+		<section class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+			{#each platforms as item}
+				{@const x = item.logo_url || item.logo}
+				<OttCard platform={item} />
+			{:else}
+				<p class="col-span-full text-center text-sm italic text-white/50">
+					No platforms available.
+				</p>
+			{/each}
+			{#each ottList as ott}
+				<OttCard platform={ott} />
+			{:else}
+				<p class="col-span-full text-center text-sm italic text-white/50">
+					No platforms available.
+				</p>
+			{/each}
+		</section>
+	</div>
+</main>

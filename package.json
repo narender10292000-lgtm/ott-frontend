@@ -12,11 +12,12 @@
 		"lint": "prettier --check . && eslint .",
 		"test:unit": "vitest",
 		"test": "npm run test:unit -- --run",
-		"prepare": "husky install"
+		"prepare": "husky install",
+		"postinstall": "node -e \"const fs=require('fs');const f='node_modules/esm-env/dev-node.js';if(!fs.existsSync(f))fs.writeFileSync(f,'const node_env=globalThis.process?.env?.NODE_ENV;export default node_env&&!node_env.toLowerCase().startsWith(\\'prod\\');\\n');\""
 	},
 	"devDependencies": {
 		"@sveltejs/adapter-auto": "^3.0.0",
-		"@sveltejs/kit": "^2.0.0",
+		"@sveltejs/kit": "^2.60.1",
 		"@sveltejs/vite-plugin-svelte": "^4.0.0",
 		"@types/eslint": "^9.6.0",
 		"autoprefixer": "^10.4.20",
@@ -36,5 +37,12 @@
 		"typescript-eslint": "^8.0.0",
 		"vite": "^5.0.3",
 		"vitest": "^2.0.4"
+	},
+	"dependencies": {
+		"gsap": "^3.14.2",
+		"svelte-inview": "^4.0.4",
+		"svelte-sonner": "^1.1.1",
+		"svelte-star-rating": "^2.0.1",
+		"swiper": "^11.1.14"
 	}
 }
