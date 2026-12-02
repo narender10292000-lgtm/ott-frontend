@@ -1,80 +1,86 @@
 <script lang="ts">
-	import { getPlatformTheme, type platform as Platform } from '$lib';
+	import { goto } from '$app/navigation';
+	import type { platform as Platform } from '$lib';
+	import Barcode from './Barcode.svelte';
 	import PlatformLogo from './PlatformLogo.svelte';
 
-	let { platform, index = 0 }: { platform: Platform; index?: number } = $props();
+	// A platform as an "admit one" ticket. Dark at rest; lifts and turns to paper on hover.
+	// Clicking tears the stub off, then opens the platform.
+	let {
+		platform,
+		index = 0,
+		featured = false
+	}: { platform: Platform; index?: number; featured?: boolean } = $props();
 
-	const theme = $derived(getPlatformTheme(platform.name));
+	let isTorn = $state(false);
 	const href = $derived(`/movies?ott=${encodeURIComponent(platform.name)}&id=${platform.id}`);
+	const screen = $derived(String(index + 1).padStart(2, '0'));
+
+	const open = (event: MouseEvent) => {
+		if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
+		event.preventDefault();
+		const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		isTorn = true;
+		setTimeout(() => goto(href), reduceMotion ? 0 : 320);
+	};
 </script>
 
 <a
 	{href}
-	class="tile group relative flex aspect-square flex-col justify-between overflow-hidden rounded-panel border border-line/[0.07] bg-surface p-4 shadow-card transition duration-500 ease-out hover:-translate-y-1 hover:border-[color:var(--brand-line)] sm:aspect-[5/4] sm:p-5"
-	style="--brand: {theme.color}; --delay: {index * 60}ms"
+	onclick={open}
+	class="ticket group h-44 transition duration-500 ease-out hover:-translate-y-2 hover:rotate-[-1.2deg] hover:bg-paper hover:text-on-paper hover:shadow-lift sm:h-48 {featured
+		? 'ticket-paper shadow-lift'
+		: ''}"
+	class:is-torn={isTorn}
 	aria-label="Browse movies on {platform.name}"
 >
-	<!-- brand light -->
 	<div
-		class="brand-glow pointer-events-none absolute inset-0 opacity-70 transition-opacity duration-500 group-hover:opacity-100"
-	></div>
-	<div class="grain pointer-events-none absolute inset-0 opacity-20"></div>
-
-	<div class="relative flex items-start justify-between gap-3">
-		<div class="flex h-12 max-w-[78%] items-center sm:h-14">
-			<PlatformLogo
-				name={platform.name}
-				logoUrl={platform.logo_url}
-				class="h-full w-auto max-w-full drop-shadow-[0_6px_18px_rgba(0,0,0,0.45)] transition-transform duration-500 ease-out group-hover:scale-[1.04]"
-			/>
-		</div>
+		class="ticket-stub stub w-[5.5rem] items-center py-4 transition-transform duration-300 ease-out group-hover:border-paper-line sm:w-28"
+	>
+		<PlatformLogo
+			name={platform.name}
+			logoUrl={platform.logo_url}
+			class="h-12 w-12 sm:h-14 sm:w-14"
+		/>
 		<span
-			class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-line/10 bg-canvas/40 text-ink-muted backdrop-blur transition duration-500 ease-out group-hover:rotate-[-45deg] group-hover:border-transparent group-hover:bg-ink group-hover:text-canvas"
-			aria-hidden="true"
+			class="ticket-label text-ink-faint group-hover:text-paper-muted {featured
+				? 'text-paper-muted'
+				: ''}">Scr {screen}</span
 		>
-			<svg
-				class="h-3.5 w-3.5"
-				viewBox="0 0 16 16"
-				fill="none"
-				stroke="currentColor"
-				stroke-width="1.8"
-			>
-				<path d="M3 8h10M9 4l4 4-4 4" stroke-linecap="round" stroke-linejoin="round" />
-			</svg>
-		</span>
 	</div>
 
-	<div class="relative">
-		<h3 class="text-base font-semibold tracking-tight text-ink sm:text-lg">{platform.name}</h3>
+	<div class="flex min-w-0 flex-1 flex-col px-5 py-4">
+		<p
+			class="ticket-label text-ink-faint group-hover:text-paper-muted {featured
+				? 'text-paper-muted'
+				: ''}"
+		>
+			Admit one · streaming
+		</p>
+		<h3 class="mt-2 truncate font-display text-title font-extrabold">{platform.name}</h3>
 		{#if platform.tags?.length}
-			<p class="mt-1 truncate text-xs capitalize text-ink-muted">
-				{platform.tags.map((tag) => tag.name).join(' · ')}
-			</p>
+			<div class="mt-3 flex flex-wrap gap-1.5">
+				{#each platform.tags as tag (tag.id)}
+					<span class="stamp">{tag.name}</span>
+				{/each}
+			</div>
 		{/if}
+		<div class="mt-auto flex items-end justify-between gap-3">
+			<span class="text-small font-semibold">
+				<span class="group-hover:hidden {featured ? 'hidden' : ''}">Browse →</span>
+				<span class="hidden group-hover:inline {featured ? '!inline' : ''}">Enter →</span>
+			</span>
+			<Barcode seed={platform.id} bars={24} class="opacity-40 group-hover:opacity-90" />
+		</div>
 	</div>
 </a>
 
 <style>
-	.tile {
-		--brand-line: color-mix(in srgb, var(--brand) 45%, transparent);
-		animation: tile-in 700ms var(--ease-out) both;
-		animation-delay: var(--delay);
-	}
-
-	.brand-glow {
-		background:
-			radial-gradient(
-				110% 90% at 100% 0%,
-				color-mix(in srgb, var(--brand) 38%, transparent),
-				transparent 60%
-			),
-			linear-gradient(to top, color-mix(in srgb, var(--brand) 10%, transparent), transparent 55%);
-	}
-
-	@keyframes tile-in {
-		from {
-			opacity: 0;
-			transform: translateY(16px);
-		}
+	.is-torn .stub {
+		transform: translate(-14px, 10px) rotate(-14deg);
+		opacity: 0;
+		transition:
+			transform 320ms var(--ease-out),
+			opacity 320ms ease;
 	}
 </style>

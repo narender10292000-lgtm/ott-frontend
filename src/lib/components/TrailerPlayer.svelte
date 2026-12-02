@@ -162,7 +162,7 @@
 </script>
 
 {#if videoId}
-	<div class="overflow-hidden rounded-card border border-line/[0.08] bg-black shadow-card">
+	<div class="overflow-hidden rounded-xl bg-black">
 		<div
 			bind:this={playerFrame}
 			class="group/player relative aspect-video w-full overflow-hidden bg-black"
@@ -188,9 +188,9 @@
 						/>
 						<div class="absolute inset-0 flex flex-col items-center justify-center gap-2">
 							<span
-								class="h-8 w-8 animate-spin rounded-full border-2 border-white/20 border-t-accent"
+								class="h-8 w-8 animate-spin rounded-full border-2 border-white/20 border-t-white"
 							></span>
-							<span class="text-[10px] uppercase tracking-[0.16em] text-white/60"
+							<span class="font-mono text-label uppercase tracking-[0.16em] text-white/60"
 								>Loading trailer</span
 							>
 						</div>
@@ -240,7 +240,7 @@
 						class="h-full w-full object-cover opacity-80 transition-opacity duration-300 group-hover:opacity-100"
 					/>
 					<span
-						class="absolute left-1/2 top-1/2 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-accent text-accent-on shadow-[0_8px_30px_rgb(var(--color-accent)/0.45)] transition-transform duration-300 group-hover:scale-110"
+						class="absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-paper text-on-paper shadow-[0_8px_30px_rgb(0_0_0/0.5)] transition-transform duration-300 group-hover:scale-110"
 					>
 						<svg class="ml-0.5 h-5 w-5" viewBox="0 0 24 24" fill="currentColor"
 							><path d="M8 5v14l11-7z" /></svg

@@ -1,4 +1,4 @@
-/** Reads a color token from src/app.css so Tailwind's opacity modifier (bg-accent/20) works. */
+/** Reads a color token from src/app.css so Tailwind's opacity modifier (bg-paper/80) works. */
 const token = (name) => `rgb(var(--color-${name}) / <alpha-value>)`;
 
 /** @type {import('tailwindcss').Config} */
@@ -8,36 +8,42 @@ export default {
 		extend: {
 			colors: {
 				canvas: token('canvas'),
-				surface: {
-					DEFAULT: token('surface'),
-					raised: token('surface-raised')
-				},
 				line: token('line'),
+				ticket: {
+					DEFAULT: token('ticket'),
+					line: token('ticket-line')
+				},
+				paper: {
+					DEFAULT: token('paper'),
+					line: token('paper-line'),
+					muted: token('paper-muted')
+				},
 				ink: {
 					DEFAULT: token('ink'),
 					muted: token('ink-muted'),
 					faint: token('ink-faint')
 				},
-				accent: {
-					DEFAULT: token('accent'),
-					strong: token('accent-strong'),
-					on: token('on-accent')
-				},
-				glow: token('glow'),
-				rating: token('rating')
+				'on-paper': token('on-paper')
 			},
 			fontFamily: {
+				display: 'var(--font-display)',
 				sans: 'var(--font-sans)',
-				display: 'var(--font-display)'
+				mono: 'var(--font-mono)'
+			},
+			fontSize: {
+				hero: ['var(--text-hero)', { lineHeight: '0.88', letterSpacing: '-0.05em' }],
+				display: ['var(--text-display)', { lineHeight: '0.92', letterSpacing: '-0.045em' }],
+				title: ['var(--text-title)', { lineHeight: '1.02', letterSpacing: '-0.04em' }],
+				body: ['var(--text-body)', { lineHeight: '1.6' }],
+				small: ['var(--text-small)', { lineHeight: '1.5' }],
+				label: ['var(--text-label)', { lineHeight: '1.3' }]
 			},
 			borderRadius: {
-				card: 'var(--radius-md)',
-				panel: 'var(--radius-lg)',
-				control: 'var(--radius-sm)'
+				ticket: 'var(--radius-ticket)',
+				pass: 'var(--radius-pass)'
 			},
 			boxShadow: {
-				card: 'var(--shadow-card)',
-				pop: 'var(--shadow-pop)'
+				lift: 'var(--shadow-lift)'
 			},
 			transitionTimingFunction: {
 				out: 'var(--ease-out)'

@@ -1,16 +1,16 @@
 <script lang="ts">
-	import { getLocalPlatformLogo, getPlatformTheme } from '$lib';
+	import { getLocalPlatformLogo, hasDarkLogo } from '$lib';
 
-	// A platform's logo: the API's logo_url, then the copy in /static, then the name as text.
+	// A platform's logo on a dark square tile: the API's logo_url, then the copy in /static,
+	// then the platform's initials.
 	let {
 		name,
 		logoUrl = null,
-		class: classes = ''
+		class: classes = 'h-12 w-12'
 	}: { name: string; logoUrl?: string | null; class?: string } = $props();
 
 	let failedSources: string[] = $state([]);
 
-	const theme = $derived(getPlatformTheme(name));
 	const source = $derived(
 		[logoUrl, getLocalPlatformLogo(name)].find(
 			(src): src is string => Boolean(src) && !failedSources.includes(src as string)
@@ -18,15 +18,21 @@
 	);
 </script>
 
-{#if source}
-	<img
-		src={source}
-		alt="{name} logo"
-		onerror={() => (failedSources = [...failedSources, source])}
-		loading="lazy"
-		decoding="async"
-		class="object-contain {theme.monoLogo ? 'brightness-0 invert' : ''} {classes}"
-	/>
-{:else}
-	<span class="font-display text-2xl leading-none text-ink {classes}">{name}</span>
-{/if}
+<span
+	class="flex shrink-0 items-center justify-center overflow-hidden rounded-[24%] border border-ticket-line bg-canvas {classes}"
+>
+	{#if source}
+		<img
+			src={source}
+			alt="{name} logo"
+			onerror={() => (failedSources = [...failedSources, source])}
+			loading="lazy"
+			decoding="async"
+			class="object-contain {hasDarkLogo(name)
+				? 'h-[80%] w-[82%] brightness-0 invert'
+				: 'h-[68%] w-[68%]'}"
+		/>
+	{:else}
+		<span class="font-display text-small font-bold text-ink">{name.slice(0, 2)}</span>
+	{/if}
+</span>

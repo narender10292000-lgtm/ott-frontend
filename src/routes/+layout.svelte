@@ -1,20 +1,21 @@
 <script>
 	import '../app.css';
 	import Header from '$lib/components/Header.svelte';
+	import { navigating } from '$app/stores';
 	import { Toaster } from 'svelte-sonner';
 </script>
 
-<div class="relative isolate flex min-h-screen flex-col bg-canvas text-ink">
-	<!-- ambient light and film grain behind every page -->
-	<div class="pointer-events-none fixed inset-0 -z-10 overflow-hidden" aria-hidden="true">
+<div class="flex min-h-screen flex-col bg-canvas text-ink">
+	{#if $navigating}
+		<!-- a ticket "printing" while the next page loads -->
 		<div
-			class="absolute -left-40 -top-40 h-[34rem] w-[34rem] rounded-full bg-accent/[0.13] blur-[120px]"
-		></div>
-		<div
-			class="absolute -right-32 top-24 h-[28rem] w-[28rem] rounded-full bg-glow/[0.10] blur-[120px]"
-		></div>
-		<div class="grain absolute inset-0 opacity-[0.18]"></div>
-	</div>
+			class="fixed inset-x-0 top-0 z-[60] h-0.5 overflow-hidden"
+			role="progressbar"
+			aria-label="Loading"
+		>
+			<div class="printing h-full w-1/3 bg-paper"></div>
+		</div>
+	{/if}
 
 	<Header />
 
@@ -22,16 +23,32 @@
 		<slot />
 	</div>
 
-	<footer class="border-t border-line/[0.06] px-5 py-8 sm:px-8 lg:px-12">
+	<footer class="border-t border-line px-5 py-8 sm:px-8 lg:px-12">
 		<div
-			class="mx-auto flex max-w-7xl flex-col gap-2 text-xs text-ink-faint sm:flex-row sm:items-center sm:justify-between"
+			class="mx-auto flex max-w-7xl flex-col gap-2 font-mono text-label uppercase tracking-[0.12em] text-ink-faint sm:flex-row sm:items-center sm:justify-between"
 		>
 			<p>
-				<span class="font-display text-base italic text-ink-muted">FilmyFlicks</span>
-				<span class="mx-1.5">·</span>A movie guide for your streaming platforms.
+				<span
+					class="font-display text-small font-extrabold normal-case tracking-tight text-ink-muted"
+					>FilmyFlicks</span
+				> · A movie guide for streaming
 			</p>
-			<p>Trailers play from YouTube. We don't stream movies.</p>
+			<p>Trailers play from YouTube · we don't stream movies</p>
 		</div>
 	</footer>
 </div>
-<Toaster richColors theme="dark" position="bottom-right" />
+<Toaster theme="dark" position="bottom-right" />
+
+<style>
+	.printing {
+		animation: printing 1.1s var(--ease-out) infinite;
+	}
+	@keyframes printing {
+		from {
+			transform: translateX(-100%);
+		}
+		to {
+			transform: translateX(300%);
+		}
+	}
+</style>

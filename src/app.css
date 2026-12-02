@@ -3,47 +3,50 @@
 @tailwind utilities;
 
 /*
- * Design tokens. Colors are stored as "R G B" channels so Tailwind can apply opacity
- * (e.g. bg-surface/60). tailwind.config.js maps them to class names; use those
- * (bg-canvas, text-ink-muted, border-line/10, text-accent...) instead of hard-coded colors.
+ * "Admit One" design tokens. Colors are "R G B" channels so Tailwind can add opacity
+ * (bg-paper/80). tailwind.config.js maps them to class names; use those instead of hex values.
+ * The site is black and white: dark tickets at rest, off-white "paper" for the one in focus.
  */
 @layer base {
 	:root {
-		/* Surfaces, from the page background up to raised panels */
-		--color-canvas: 8 8 11;
-		--color-surface: 17 17 22;
-		--color-surface-raised: 26 26 33;
-		/* Hairlines and glass fills; always used with an opacity, e.g. border-line/10 */
-		--color-line: 255 255 255;
+		/* Page and lines */
+		--color-canvas: 10 10 11;
+		--color-line: 31 31 35;
 
-		/* Text */
-		--color-ink: 245 243 238;
-		--color-ink-muted: 168 165 177;
-		--color-ink-faint: 112 109 124;
+		/* Dark ticket */
+		--color-ticket: 22 22 25;
+		--color-ticket-line: 46 46 51;
 
-		/* Brand accent (marigold) and the text color that sits on it */
-		--color-accent: 247 185 85;
-		--color-accent-strong: 255 140 66;
-		--color-on-accent: 26 17 4;
+		/* Paper ticket (hover, selected, details) */
+		--color-paper: 242 241 238;
+		--color-paper-line: 201 199 194;
+		--color-paper-muted: 119 117 111;
 
-		/* Secondary ambient glow (violet) */
-		--color-glow: 109 92 255;
+		/* Text on the dark page */
+		--color-ink: 242 242 242;
+		--color-ink-muted: 141 141 147;
+		--color-ink-faint: 98 98 106;
 
-		/* Star ratings */
-		--color-rating: 250 204 21;
+		/* Text on paper */
+		--color-on-paper: 10 10 11;
 
-		/* Type */
-		--font-sans: 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-		--font-display: 'Instrument Serif', ui-serif, Georgia, serif;
+		/* Type: a tight display face for titles, Inter for reading, mono for ticket labels */
+		--font-display: 'Inter Tight', 'Inter', ui-sans-serif, system-ui, sans-serif;
+		--font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+		--font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-		/* Shape and depth */
-		--radius-sm: 0.625rem;
-		--radius-md: 1rem;
-		--radius-lg: 1.5rem;
-		--shadow-card: 0 1px 0 rgb(255 255 255 / 0.05) inset, 0 18px 40px -18px rgb(0 0 0 / 0.8);
-		--shadow-pop: 0 40px 120px -20px rgb(0 0 0 / 0.85);
+		/* Type scale (fluid between phone and desktop) */
+		--text-hero: clamp(3.5rem, 2rem + 7.5vw, 8rem);
+		--text-display: clamp(2.75rem, 1.6rem + 5vw, 5.5rem);
+		--text-title: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+		--text-body: 1rem;
+		--text-small: 0.875rem;
+		--text-label: 0.6875rem;
 
-		/* Motion */
+		/* Shape, depth, motion */
+		--radius-ticket: 0.875rem;
+		--radius-pass: 1.25rem;
+		--shadow-lift: 0 30px 50px -12px rgb(0 0 0 / 0.8);
 		--ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 
 		color-scheme: dark;
@@ -53,36 +56,66 @@
 		background: rgb(var(--color-canvas));
 		color: rgb(var(--color-ink));
 		font-family: var(--font-sans);
+		font-size: 100%;
+		line-height: 1.5;
 		-webkit-font-smoothing: antialiased;
 		-moz-osx-font-smoothing: grayscale;
+		text-rendering: optimizeLegibility;
 	}
 
 	::selection {
-		background: rgb(var(--color-accent) / 0.35);
-		color: rgb(var(--color-ink));
+		background: rgb(var(--color-paper));
+		color: rgb(var(--color-on-paper));
 	}
 
 	:focus-visible {
-		outline: 2px solid rgb(var(--color-accent));
+		outline: 2px solid rgb(var(--color-ink));
 		outline-offset: 3px;
 	}
 }
 
 @layer components {
-	/* Small uppercase label used above headings and in stats */
-	.eyebrow {
-		@apply text-[11px] font-medium uppercase tracking-[0.18em] text-ink-faint;
+	/* Small uppercase mono label, like the print on a ticket */
+	.ticket-label {
+		@apply font-mono text-label font-semibold uppercase tracking-[0.14em];
 	}
 
-	/* Pill used for tags, languages and filters */
-	.chip {
-		@apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-line/10 bg-line/[0.04] px-3 py-1 text-xs font-medium text-ink-muted transition-colors duration-200;
+	/* Rubber-stamp tag */
+	.stamp {
+		@apply inline-block rotate-[-3deg] rounded border-[1.5px] border-current px-2 py-0.5 font-mono text-[0.625rem] font-bold uppercase tracking-[0.12em] opacity-75;
 	}
 
-	/* Film-grain texture laid over large surfaces */
-	.grain {
-		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
-		mix-blend-mode: overlay;
+	/* Base ticket: a stub and a main part split by a dashed tear line with punched holes */
+	.ticket {
+		@apply relative flex rounded-ticket bg-ticket text-ink;
+	}
+	.ticket-paper {
+		@apply bg-paper text-on-paper;
+	}
+	.ticket-stub {
+		@apply relative flex shrink-0 flex-col justify-between border-r-2 border-dashed border-ticket-line;
+	}
+	.ticket-paper .ticket-stub {
+		@apply border-paper-line;
+	}
+	.ticket-stub::before,
+	.ticket-stub::after {
+		content: '';
+		@apply absolute -right-[11px] h-5 w-5 rounded-full bg-canvas;
+	}
+	.ticket-stub::before {
+		top: -10px;
+	}
+	.ticket-stub::after {
+		bottom: -10px;
+	}
+
+	/* Dashed filter / sort buttons */
+	.ticket-toggle {
+		@apply whitespace-nowrap rounded-lg border-[1.5px] border-dashed border-ticket-line px-3.5 py-2 text-small font-semibold text-ink-muted transition-colors duration-200 hover:border-ink-faint hover:text-ink;
+	}
+	.ticket-toggle[aria-pressed='true'] {
+		@apply border-paper bg-paper text-on-paper;
 	}
 }
 

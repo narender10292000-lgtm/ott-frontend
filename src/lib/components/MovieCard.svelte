@@ -1,101 +1,87 @@
 <script lang="ts">
-	import { getYear, type movie as Movie } from '$lib';
-	import PosterArt from './PosterArt.svelte';
+	import { formatDate, getYear, type movie as Movie } from '$lib';
 
+	// A movie as a ticket: the stub carries the rating, the main part the essentials.
 	export let movie: Movie;
+	export let index = 0;
+	export let ott: string | null = null;
 	export let isActive = false;
 
-	let posterFailed = false;
-	let posterLoaded = false;
-
-	// Catches posters that finished loading before the page hydrated, when no load event follows.
-	const checkLoaded = (img: HTMLImageElement) => {
-		if (img.complete) {
-			if (img.naturalWidth > 0) posterLoaded = true;
-			else posterFailed = true;
-		}
-	};
-
+	$: number = String(index + 1).padStart(3, '0');
 	$: year = getYear(movie.release_date);
-	$: primaryLanguage = movie.languages?.[0];
-	$: extraLanguages = Math.max((movie.languages?.length ?? 0) - 1, 0);
 </script>
 
-<article class="group">
-	<div
-		class="relative aspect-[2/3] overflow-hidden rounded-card border bg-surface shadow-card transition duration-500 ease-out group-hover:-translate-y-1 group-hover:shadow-pop {isActive
-			? 'border-accent/60'
-			: 'border-line/[0.07] group-hover:border-line/20'}"
-	>
-		<!-- generated poster, shown until (or instead of) the real one -->
-		<div class="h-full w-full transition-transform duration-700 ease-out group-hover:scale-105">
-			<PosterArt title={movie.title} {year} />
-		</div>
-		{#if movie.images?.poster && !posterFailed}
-			<img
-				src={movie.images.poster}
-				alt="{movie.title} poster"
-				use:checkLoaded
-				onload={() => (posterLoaded = true)}
-				onerror={() => (posterFailed = true)}
-				loading="lazy"
-				decoding="async"
-				class="absolute inset-0 h-full w-full object-cover transition duration-700 ease-out group-hover:scale-105 {posterLoaded
-					? 'opacity-100'
-					: 'opacity-0'}"
-			/>
-		{/if}
-
-		<!-- top badges -->
-		<div class="absolute inset-x-2 top-2 flex items-start justify-between gap-2">
-			{#if movie.rating}
-				<span
-					class="inline-flex items-center gap-1 rounded-full bg-canvas/70 px-2 py-1 text-[11px] font-semibold tabular-nums text-ink backdrop-blur-md"
-				>
-					<svg
-						class="h-3 w-3 text-rating"
-						viewBox="0 0 20 20"
-						fill="currentColor"
-						aria-hidden="true"
-					>
-						<path
-							d="M9.05 2.93c.3-.92 1.6-.92 1.9 0l1.07 3.29a1 1 0 00.95.69h3.46c.97 0 1.37 1.24.59 1.81l-2.8 2.03a1 1 0 00-.36 1.12l1.07 3.29c.3.92-.76 1.69-1.54 1.12l-2.8-2.03a1 1 0 00-1.18 0l-2.8 2.03c-.78.57-1.84-.2-1.54-1.12l1.07-3.29a1 1 0 00-.36-1.12L2.98 8.72c-.78-.57-.38-1.81.59-1.81h3.46a1 1 0 00.95-.69l1.07-3.29z"
-						/>
-					</svg>
-					{movie.rating}
-					<span class="sr-only">out of 10</span>
-				</span>
-			{/if}
-			{#if movie.trailer_url}
-				<span
-					class="ml-auto inline-flex items-center gap-1 rounded-full bg-accent px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-accent-on"
-				>
-					<svg class="h-2.5 w-2.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"
-						><path d="M8 5v14l11-7z" /></svg
-					>
-					Trailer
-				</span>
-			{/if}
-		</div>
-
-		<!-- hover: synopsis -->
-		<div
-			class="absolute inset-0 flex items-end bg-gradient-to-t from-canvas via-canvas/70 to-transparent p-3 opacity-0 transition-opacity duration-500 group-hover:opacity-100 sm:p-4"
+<article
+	class="ticket group h-full min-h-[13rem] transition duration-500 ease-out hover:-translate-y-1.5 hover:rotate-[0.8deg] hover:bg-paper hover:text-on-paper hover:shadow-lift {isActive
+		? 'ticket-paper shadow-lift'
+		: ''}"
+>
+	<div class="ticket-stub w-24 p-4 group-hover:border-paper-line sm:w-32 sm:p-5">
+		<span class="ticket-label opacity-60">Rating</span>
+		<span
+			class="font-display text-[2.5rem] font-extrabold leading-none tracking-[-0.05em] sm:text-[3.5rem]"
+			>{movie.rating ?? '–'}</span
 		>
-			<p class="line-clamp-4 text-xs leading-relaxed text-ink-muted">{movie.description}</p>
-		</div>
+		<span class="ticket-label opacity-60">
+			{movie.content_rating ? `Rated ${movie.content_rating}` : 'Unrated'}
+		</span>
 	</div>
 
-	<div class="mt-3 px-0.5">
-		<h3
-			class="truncate text-sm font-semibold tracking-tight text-ink transition-colors group-hover:text-accent"
-		>
-			{movie.title}
-		</h3>
-		<p class="mt-0.5 truncate text-xs text-ink-faint">
-			{[year, primaryLanguage].filter(Boolean).join(' · ')}{extraLanguages
-				? ` +${extraLanguages}`
-				: ''}
-		</p>
+	<div class="flex min-w-0 flex-1 flex-col p-4 sm:p-5">
+		<div class="flex items-start justify-between gap-3">
+			<div class="min-w-0">
+				<p class="ticket-label opacity-60">No. {number}{year ? ` · ${year}` : ''}</p>
+				<h3
+					class="mt-2 font-display text-[1.375rem] font-extrabold leading-[1.02] tracking-[-0.04em] sm:text-[1.75rem]"
+				>
+					{movie.title}
+				</h3>
+			</div>
+			{#if movie.trailer_url}
+				<span
+					class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-paper text-on-paper group-hover:bg-on-paper group-hover:text-paper sm:h-11 sm:w-11 {isActive
+						? '!bg-on-paper !text-paper'
+						: ''}"
+					title="Has a trailer"
+				>
+					<svg class="ml-0.5 h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"
+						><path d="M8 5v14l11-7z" /></svg
+					>
+					<span class="sr-only">Has a trailer</span>
+				</span>
+			{/if}
+		</div>
+
+		{#if movie.description}
+			<p class="mt-2.5 line-clamp-2 text-small opacity-70 sm:line-clamp-3">{movie.description}</p>
+		{/if}
+		{#if movie.tags?.length}
+			<div class="mt-3 flex flex-wrap gap-1.5">
+				{#each movie.tags as tag (tag)}
+					<span class="stamp">{tag}</span>
+				{/each}
+			</div>
+		{/if}
+
+		<dl class="mt-auto grid grid-cols-2 gap-x-4 gap-y-3 pt-4">
+			<div class="min-w-0">
+				<dt class="ticket-label opacity-60">{ott ? `On ${ott}` : 'Streaming'}</dt>
+				<dd class="mt-0.5 text-small font-semibold">
+					{formatDate(movie.ott_release_date)}
+				</dd>
+			</div>
+			<div class="min-w-0">
+				<dt class="ticket-label opacity-60">Language</dt>
+				<dd class="mt-0.5 text-small font-semibold">{movie.languages?.join(', ')}</dd>
+			</div>
+			<div class="hidden min-w-0 sm:block">
+				<dt class="ticket-label opacity-60">Director</dt>
+				<dd class="mt-0.5 text-small font-semibold">{movie.director}</dd>
+			</div>
+			<div class="hidden min-w-0 sm:block">
+				<dt class="ticket-label opacity-60">Starring</dt>
+				<dd class="mt-0.5 text-small font-semibold">{movie.cast?.actor ?? '–'}</dd>
+			</div>
+		</dl>
 	</div>
 </article>

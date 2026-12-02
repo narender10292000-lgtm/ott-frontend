@@ -70,34 +70,26 @@ export const getYouTubeId = (url: string | null | undefined): string | null => {
 	return match ? match[1] : null;
 };
 
-// Brand color for each platform, used for glows and accents. `monoLogo` turns a dark
-// wordmark white so it stays readable on the dark theme.
-export type PlatformTheme = { color: string; monoLogo?: boolean };
+// Logos that are dark on a transparent background; they are shown white on the dark logo tile.
+const darkLogos = new Set(['amazon prime', 'prime video', 'disney+ hotstar']);
 
-const platformThemes: Record<string, PlatformTheme> = {
-	netflix: { color: '#e50914' },
-	'amazon prime': { color: '#1a98ff', monoLogo: true },
-	'prime video': { color: '#1a98ff', monoLogo: true },
-	'disney+ hotstar': { color: '#1f80e0', monoLogo: true },
-	jiohotstar: { color: '#7b4dff' },
-	sonyliv: { color: '#6a4cf0' },
-	'sony liv': { color: '#6a4cf0' },
-	zee5: { color: '#a23ee0' },
-	'apple tv+': { color: '#b8b8c2' },
-	aha: { color: '#f56e33' }
-};
+export const hasDarkLogo = (name: string | null | undefined): boolean =>
+	Boolean(name && darkLogos.has(name.trim().toLowerCase()));
 
-const defaultPlatformTheme: PlatformTheme = { color: '#f7b955' };
-
-export const getPlatformTheme = (name: string | null | undefined): PlatformTheme =>
-	(name && platformThemes[name.trim().toLowerCase()]) || defaultPlatformTheme;
+// A three-letter, airport-style code for a platform: "Aha" -> "AHA", "Apple TV+" -> "APP".
+export const getPlatformCode = (name: string | null | undefined): string =>
+	(name ?? '')
+		.replace(/[^\p{L}\p{N}]/gu, '')
+		.slice(0, 3)
+		.toUpperCase() || '---';
 
 // "17 Dec 2021"; returns the input unchanged when it isn't a date.
 export const formatDate = (dateValue: string | null | undefined): string => {
 	if (!dateValue) return '';
 	const date = new Date(dateValue);
 	if (Number.isNaN(date.getTime())) return dateValue;
-	return date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+	const month = date.toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' });
+	return `${date.getUTCDate()} ${month} ${date.getUTCFullYear()}`;
 };
 
 export const getYear = (dateValue: string | null | undefined): string => {
@@ -112,17 +104,14 @@ export const daysBetween = (from: string | null | undefined, to: string | null |
 	return Number.isNaN(diff) ? null : Math.round(diff / 86_400_000);
 };
 
-// A stable hue (0-359) for a title, so its generated poster always has the same colors.
-export const getTitleHue = (title: string): number => {
-	let hash = 0;
-	for (const char of title) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
-	return hash % 360;
-};
-
-// Up to two initials from a title: "Pushpa: The Rise" -> "PT", "RRR" -> "RR".
-export const getTitleInitials = (title: string): string => {
-	const [first, second] = title.match(/[\p{L}\p{N}]+/gu) ?? [];
-	if (!first) return '?';
-	if (!second) return first.slice(0, 2).toUpperCase();
-	return (first.charAt(0) + second.charAt(0)).toUpperCase();
+// Bar widths and gaps (in px) for a decorative barcode, generated from a stable seed such as an id.
+export const getBarcode = (seed: string, count = 32): { width: number; gap: number }[] => {
+	let hash = 2166136261;
+	const bars: { width: number; gap: number }[] = [];
+	for (let i = 0; i < count; i++) {
+		const char = seed.charCodeAt(i % Math.max(seed.length, 1)) || 0;
+		hash = Math.imul(hash ^ (char + i), 16777619) >>> 0;
+		bars.push({ width: 1 + (hash % 3), gap: 1 + ((hash >>> 3) % 3) });
+	}
+	return bars;
 };

@@ -7,6 +7,9 @@
 	export let data: PageData;
 	let platforms: platform[] = data.platformsList ?? [];
 
+	// Three tickets fanned out in the hero, the front one on paper.
+	$: fan = platforms.slice(0, 3);
+
 	onMount(() => {
 		if (data.loadError) {
 			toast.error('Failed to load platforms. Please try again later.');
@@ -15,96 +18,89 @@
 </script>
 
 <svelte:head>
-	<title>FilmyFlicks · What to watch on your streaming platforms</title>
+	<title>FilmyFlicks · Pick your screen</title>
 </svelte:head>
 
-<main class="px-5 pb-16 sm:px-8 lg:px-12">
-	<div class="mx-auto max-w-7xl">
-		<!-- hero -->
-		<section class="hero pb-10 pt-12 sm:pb-14 sm:pt-20 lg:pt-24">
-			<p class="chip border-accent/25 bg-accent/[0.07] text-accent">
-				<span class="relative flex h-1.5 w-1.5">
-					<span class="absolute inset-0 animate-ping rounded-full bg-accent/70"></span>
-					<span class="relative h-1.5 w-1.5 rounded-full bg-accent"></span>
-				</span>
-				Your movie guide across {platforms.length || 'every'} streaming platforms
+<main class="pb-20">
+	<section
+		class="mx-auto grid max-w-7xl items-center gap-10 px-5 pb-14 pt-12 sm:px-8 sm:pt-16 lg:grid-cols-[1fr_32rem] lg:px-12 lg:pb-20 lg:pt-20"
+	>
+		<div class="rise">
+			<p class="ticket-label text-ink-faint">★ ★ ★ &nbsp;A movie guide for streaming</p>
+			<h1 class="mt-6 font-display text-hero font-extrabold">Pick your<br />screen.</h1>
+			<p class="mt-6 max-w-md text-[1.0625rem] leading-relaxed text-ink-muted sm:text-lg">
+				Every streaming platform is a screen. Grab a ticket to see what's showing, read the story,
+				and watch the trailer, right here.
 			</p>
+		</div>
 
-			<h1
-				class="mt-6 max-w-4xl font-display text-[3.25rem] leading-[0.95] tracking-[-0.01em] text-ink sm:text-7xl lg:text-[6.5rem]"
-			>
-				Not sure what to watch?
-				<span
-					class="block bg-gradient-to-r from-accent to-accent-strong bg-clip-text italic text-transparent"
-				>
-					We've got you covered.
-				</span>
-			</h1>
-
-			<p class="mt-6 max-w-xl text-base leading-relaxed text-ink-muted sm:text-lg">
-				Pick a platform to see what's streaming there. Open any movie for the story, the cast, and
-				its trailer, right here.
-			</p>
-		</section>
-
-		<!-- platforms -->
-		<section aria-labelledby="platforms-heading">
-			<div class="mb-5 flex items-end justify-between gap-4 border-t border-line/[0.07] pt-6">
-				<div>
-					<p class="eyebrow">Step one</p>
-					<h2 id="platforms-heading" class="mt-1 text-xl font-semibold tracking-tight sm:text-2xl">
-						Choose a platform
-					</h2>
-				</div>
-				<p class="text-sm tabular-nums text-ink-faint">
-					{String(platforms.length).padStart(2, '0')} platforms
-				</p>
-			</div>
-
-			<div class="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
-				{#each platforms as item, index (item.id)}
-					<OttCard platform={item} {index} />
-				{:else}
+		{#if fan.length}
+			<div class="relative hidden h-[22rem] lg:block" inert aria-hidden="true">
+				{#each fan as item, index (item.id)}
 					<div
-						class="col-span-full rounded-panel border border-dashed border-line/10 px-6 py-16 text-center"
+						class="fan absolute w-[25rem]"
+						style="--x: {index * 3}rem; --y: {index * 2.25}rem; --r: {[-9, -3, 4][
+							index
+						]}deg; --d: {index * 120}ms"
 					>
-						<p class="font-display text-3xl italic text-ink">No platforms yet</p>
-						<p class="mt-2 text-sm text-ink-muted">
-							We couldn't find any streaming platforms. Try again in a moment.
-						</p>
+						<OttCard platform={item} {index} featured={index === fan.length - 1} />
 					</div>
 				{/each}
-				{#if platforms.length}
-					<div
-						class="flex aspect-square flex-col items-center justify-center gap-2 rounded-panel border border-dashed border-line/10 p-4 text-center sm:aspect-[5/4]"
-					>
-						<span
-							class="flex h-9 w-9 items-center justify-center rounded-full border border-line/10 text-lg text-ink-faint"
-							aria-hidden="true">+</span
-						>
-						<p class="text-sm font-medium text-ink-muted">More platforms soon</p>
-					</div>
-				{/if}
 			</div>
-		</section>
-	</div>
+		{/if}
+	</section>
+
+	<section class="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12" aria-labelledby="screens-heading">
+		<div class="flex items-end justify-between gap-4 border-t border-line pb-5 pt-7">
+			<h2 id="screens-heading" class="font-display text-title font-extrabold">All screens</h2>
+			<p class="ticket-label text-ink-faint">
+				{String(platforms.length).padStart(2, '0')} screens
+			</p>
+		</div>
+
+		<div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+			{#each platforms as item, index (item.id)}
+				<div class="print" style="--d: {index * 60}ms">
+					<OttCard platform={item} {index} />
+				</div>
+			{:else}
+				<div class="col-span-full flex flex-col items-center py-20 text-center">
+					<span class="stamp rotate-[-8deg] border-[3px] px-5 py-2 text-[1.75rem] text-ink"
+						>Sold out</span
+					>
+					<p class="mt-8 font-display text-title font-extrabold">No screens open right now</p>
+					<p class="mt-2 text-ink-muted">We couldn't load the platforms. Try again in a moment.</p>
+				</div>
+			{/each}
+		</div>
+	</section>
 </main>
 
 <style>
-	.hero > :global(*) {
-		animation: rise 900ms var(--ease-out) both;
+	.rise {
+		animation: rise 800ms var(--ease-out) both;
 	}
-	.hero > :global(:nth-child(2)) {
-		animation-delay: 80ms;
+	.fan {
+		left: var(--x);
+		top: var(--y);
+		transform: rotate(var(--r));
+		animation: deal 900ms var(--ease-out) both;
+		animation-delay: var(--d);
 	}
-	.hero > :global(:nth-child(3)) {
-		animation-delay: 160ms;
+	.print {
+		animation: rise 650ms var(--ease-out) both;
+		animation-delay: var(--d);
 	}
-
 	@keyframes rise {
 		from {
 			opacity: 0;
-			transform: translateY(18px);
+			transform: translateY(16px);
+		}
+	}
+	@keyframes deal {
+		from {
+			opacity: 0;
+			transform: translate(-40px, 30px) rotate(-20deg);
 		}
 	}
 </style>

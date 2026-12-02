@@ -7,25 +7,25 @@
 </svelte:head>
 
 <main class="flex min-h-[70vh] items-center justify-center px-5 py-20 text-center">
-	<div>
-		<p
-			class="bg-gradient-to-b from-ink/25 to-transparent bg-clip-text font-display text-[9rem] italic leading-none text-transparent sm:text-[12rem]"
-		>
-			{$page.status}
-		</p>
-		<h1 class="-mt-6 font-display text-4xl text-ink sm:text-5xl">
-			{$page.status === 404 ? 'This scene was cut.' : 'Something went wrong.'}
-		</h1>
-		<p class="mx-auto mt-3 max-w-sm text-ink-muted">
+	<div class="flex flex-col items-center">
+		<div class="ticket ticket-paper h-32 w-72 rotate-[-4deg] shadow-lift">
+			<div class="ticket-stub w-20 items-center justify-center">
+				<span class="font-display text-[1.75rem] font-extrabold">✕</span>
+			</div>
+			<div class="flex flex-col justify-center px-5 text-left">
+				<p class="ticket-label text-paper-muted">Error {$page.status}</p>
+				<p class="mt-1.5 font-display text-[1.5rem] font-extrabold leading-none tracking-[-0.04em]">
+					{$page.status === 404 ? 'Invalid ticket' : 'Ticket jammed'}
+				</p>
+			</div>
+		</div>
+		<p class="mt-10 max-w-sm text-ink-muted">
 			{$page.status === 404
-				? "The page you're looking for isn't here."
-				: ($page.error?.message ?? 'Please try again in a moment.')}
+				? "This page doesn't exist."
+				: ($page.error?.message ?? 'Something went wrong. Please try again.')}
 		</p>
-		<a
-			href="/"
-			class="mt-8 inline-flex rounded-full bg-ink px-5 py-2.5 text-sm font-medium text-canvas transition-opacity hover:opacity-90"
+		<a href="/" class="ticket-toggle mt-6 border-paper bg-paper text-on-paper"
+			>Back to the box office</a
 		>
-			Back to platforms
-		</a>
 	</div>
 </main>

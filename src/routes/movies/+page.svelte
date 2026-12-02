@@ -4,26 +4,25 @@
 	import PlatformLogo from '$lib/components/PlatformLogo.svelte';
 	import { onMount } from 'svelte';
 	import { toast } from 'svelte-sonner';
-	import { getPlatformTheme, type movie as MovieItem } from '$lib';
+	import type { movie as MovieItem } from '$lib';
 	import type { PageData } from './$types';
 
 	export let data: PageData;
 
-	type SortKey = 'latest' | 'rating' | 'title';
+	type SortKey = 'rating' | 'latest' | 'title';
 	const sortOptions: { key: SortKey; label: string }[] = [
-		{ key: 'latest', label: 'Latest' },
 		{ key: 'rating', label: 'Top rated' },
+		{ key: 'latest', label: 'Latest' },
 		{ key: 'title', label: 'A–Z' }
 	];
 
 	let selectedLanguage: string | null = null;
-	let sortBy: SortKey = 'latest';
+	let sortBy: SortKey = 'rating';
 	let selectedMovie: MovieItem | null = null;
 	let isDetailsOpen = false;
 
 	$: movies = data.movies ?? [];
 	$: platformName = data.platform?.name ?? data.ott ?? 'Platform';
-	$: theme = getPlatformTheme(platformName);
 	$: languages = [...new Set(movies.flatMap((movie) => movie.languages ?? []))].sort();
 	$: filteredMovies = movies
 		.filter((movie) => !selectedLanguage || movie.languages?.includes(selectedLanguage))
@@ -32,6 +31,9 @@
 			if (sortBy === 'title') return a.title.localeCompare(b.title);
 			return (b.ott_release_date ?? '').localeCompare(a.ott_release_date ?? '');
 		});
+	$: selectedIndex = selectedMovie
+		? filteredMovies.findIndex((movie) => movie.id === selectedMovie?.id)
+		: -1;
 
 	onMount(() => {
 		if (data.loadError) {
@@ -49,180 +51,132 @@
 		isDetailsOpen = false;
 		document.body.style.overflow = '';
 	};
+
+	const step = (offset: number) => {
+		const next = filteredMovies[selectedIndex + offset];
+		if (next) selectedMovie = next;
+	};
 </script>
 
 <svelte:head>
-	<title>{platformName} movies · FilmyFlicks</title>
+	<title>{platformName} · FilmyFlicks</title>
 </svelte:head>
 
-<main class="pb-16" style="--brand: {theme.color}">
-	<!-- platform header -->
-	<section class="relative overflow-hidden border-b border-line/[0.06]">
-		<div class="platform-light pointer-events-none absolute inset-0" aria-hidden="true"></div>
-		<div class="grain pointer-events-none absolute inset-0 opacity-25" aria-hidden="true"></div>
-
-		<div class="relative mx-auto max-w-7xl px-5 pb-8 pt-8 sm:px-8 sm:pb-10 sm:pt-12 lg:px-12">
-			<a
-				href="/"
-				class="inline-flex items-center gap-1.5 text-sm text-ink-muted transition-colors hover:text-ink"
-			>
-				<svg
-					class="h-3.5 w-3.5"
-					viewBox="0 0 16 16"
-					fill="none"
-					stroke="currentColor"
-					stroke-width="1.8"
+<main class="mx-auto max-w-7xl px-5 pb-20 sm:px-8 lg:px-12">
+	<!-- marquee -->
+	<section
+		class="marquee relative mt-6 rounded-[1.25rem] border border-ticket-line bg-ticket/60 p-5 sm:mt-10 sm:p-8"
+	>
+		<div class="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-8">
+			<div class="flex items-center gap-4 sm:gap-8">
+				<PlatformLogo
+					name={platformName}
+					logoUrl={data.platform?.logo_url}
+					class="h-14 w-14 sm:h-24 sm:w-24"
+				/>
+				<div class="min-w-0">
+					<p class="font-mono text-label font-semibold uppercase tracking-[0.24em] text-ink-muted">
+						Now showing on
+					</p>
+					<h1 class="mt-2 flex flex-wrap gap-1 sm:gap-1.5" aria-label={platformName}>
+						{#each platformName.toUpperCase().split('') as letter, index (index)}
+							{#if letter === ' '}
+								<span class="w-3 sm:w-5"></span>
+							{:else}
+								<span class="letter" aria-hidden="true">{letter}</span>
+							{/if}
+						{/each}
+					</h1>
+					{#if data.platform?.tags?.length}
+						<div class="mt-3 flex flex-wrap gap-2 text-ink-muted">
+							{#each data.platform.tags as tag (tag.id)}
+								<span class="stamp">{tag.name}</span>
+							{/each}
+						</div>
+					{/if}
+				</div>
+			</div>
+			<div class="flex items-baseline gap-3 sm:ml-auto sm:block sm:text-right">
+				<p class="ticket-label text-ink-faint sm:order-none">Tickets</p>
+				<p
+					class="font-display text-[2.5rem] font-extrabold leading-none tracking-[-0.05em] sm:text-[4rem]"
 				>
-					<path d="M13 8H3M7 4L3 8l4 4" stroke-linecap="round" stroke-linejoin="round" />
-				</svg>
-				All platforms
-			</a>
-
-			<div class="mt-6 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-				<div class="flex items-center gap-4 sm:gap-5">
-					<div
-						class="flex h-16 w-16 shrink-0 items-center justify-center rounded-panel border border-line/10 bg-canvas/50 p-3 shadow-card backdrop-blur sm:h-20 sm:w-20"
-					>
-						<PlatformLogo
-							name={platformName}
-							logoUrl={data.platform?.logo_url}
-							class="h-full w-full"
-						/>
-					</div>
-					<div class="min-w-0">
-						<p class="eyebrow">Now streaming on</p>
-						<h1
-							class="mt-1 truncate font-display text-5xl leading-none tracking-[-0.01em] text-ink sm:text-6xl"
-						>
-							{platformName}
-						</h1>
-					</div>
-				</div>
-
-				<div class="flex flex-wrap items-center gap-2">
-					<span class="chip text-ink">
-						<span class="font-semibold tabular-nums">{movies.length}</span>
-						{movies.length === 1 ? 'movie' : 'movies'}
-					</span>
-					{#each data.platform?.tags ?? [] as tag (tag.id)}
-						<span class="chip capitalize">{tag.name}</span>
-					{/each}
-				</div>
+					{String(movies.length).padStart(2, '0')}
+				</p>
+				<p class="ticket-label text-ink-faint sm:mt-1">
+					{movies.length === 1 ? 'Film' : 'Films'} showing
+				</p>
 			</div>
 		</div>
 	</section>
 
 	<!-- filters -->
 	{#if movies.length}
-		<div
-			class="sticky top-16 z-30 border-b border-line/[0.06] bg-canvas/80 backdrop-blur-xl backdrop-saturate-150"
-		>
+		<div class="mt-6 flex items-center justify-between gap-3">
 			<div
-				class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-5 py-3 sm:px-8 lg:px-12"
+				class="no-scrollbar -mx-1 flex min-w-0 gap-2 overflow-x-auto px-1 py-1 [mask-image:linear-gradient(to_right,black_85%,transparent)] sm:[mask-image:none]"
+				role="group"
+				aria-label="Language"
 			>
-				<div
-					class="no-scrollbar -mx-1 flex min-w-0 gap-1.5 overflow-x-auto px-1 [mask-image:linear-gradient(to_right,black_80%,transparent)] sm:[mask-image:none]"
-					role="group"
-					aria-label="Language"
-				>
-					{#each [null, ...languages] as language (language ?? 'all')}
-						<button
-							type="button"
-							class="chip shrink-0 {selectedLanguage === language
-								? 'border-transparent bg-ink text-canvas'
-								: 'hover:border-line/20 hover:text-ink'}"
-							aria-pressed={selectedLanguage === language}
-							onclick={() => (selectedLanguage = language)}
-						>
-							{language ?? 'All languages'}
-						</button>
-					{/each}
-				</div>
-
-				<!-- phones: a compact select; larger screens: a segmented control -->
-				<label class="relative shrink-0 sm:hidden">
-					<span class="sr-only">Sort movies</span>
-					<select
-						bind:value={sortBy}
-						class="appearance-none rounded-full border border-line/10 bg-line/[0.04] py-1 pl-3 pr-7 text-xs font-medium text-ink"
+				{#each [null, ...languages] as language (language ?? 'all')}
+					<button
+						type="button"
+						class="ticket-toggle"
+						aria-pressed={selectedLanguage === language}
+						onclick={() => (selectedLanguage = language)}
 					>
-						{#each sortOptions as option (option.key)}
-							<option value={option.key}>{option.label}</option>
-						{/each}
-					</select>
-					<svg
-						class="pointer-events-none absolute right-2.5 top-1/2 h-3 w-3 -translate-y-1/2 text-ink-faint"
-						viewBox="0 0 16 16"
-						fill="none"
-						stroke="currentColor"
-						stroke-width="2"
-						aria-hidden="true"
-					>
-						<path d="M4 6l4 4 4-4" stroke-linecap="round" stroke-linejoin="round" />
-					</svg>
-				</label>
-
-				<div
-					class="hidden shrink-0 rounded-full border border-line/10 bg-line/[0.03] p-0.5 sm:flex"
-					role="group"
+						{language ?? 'All languages'}
+					</button>
+				{/each}
+			</div>
+			<label class="flex shrink-0 items-center gap-2">
+				<span class="ticket-label hidden text-ink-faint sm:inline">Sort</span>
+				<select
+					bind:value={sortBy}
+					class="ticket-toggle appearance-none bg-canvas pr-3 text-ink"
 					aria-label="Sort movies"
 				>
 					{#each sortOptions as option (option.key)}
-						<button
-							type="button"
-							class="rounded-full px-3 py-1 text-xs font-medium transition-colors {sortBy ===
-							option.key
-								? 'bg-line/10 text-ink'
-								: 'text-ink-faint hover:text-ink'}"
-							aria-pressed={sortBy === option.key}
-							onclick={() => (sortBy = option.key)}
-						>
-							{option.label}
-						</button>
+						<option value={option.key}>{option.label} ▾</option>
 					{/each}
-				</div>
-			</div>
+				</select>
+			</label>
 		</div>
 	{/if}
 
-	<div class="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
-		<!-- movies -->
-		<section class="pt-6 sm:pt-8" aria-label="Movies">
-			<div
-				class="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 sm:gap-x-4 md:grid-cols-4 lg:grid-cols-5"
+	<!-- tickets -->
+	<section class="mt-6 grid gap-5 lg:grid-cols-2" aria-label="Movies">
+		{#each filteredMovies as movie, index (movie.id)}
+			<button
+				type="button"
+				class="print rounded-ticket text-left"
+				style="--d: {Math.min(index, 10) * 60}ms"
+				onclick={() => openMovieDetails(movie)}
 			>
-				{#each filteredMovies as movie, index (movie.id)}
-					<button
-						type="button"
-						class="card-in rounded-card text-left"
-						style="--delay: {Math.min(index, 12) * 45}ms"
-						onclick={() => openMovieDetails(movie)}
-					>
-						<MovieCard {movie} isActive={selectedMovie?.id === movie.id && isDetailsOpen} />
-					</button>
-				{:else}
-					<div
-						class="col-span-full rounded-panel border border-dashed border-line/10 px-6 py-20 text-center"
-					>
-						<p class="font-display text-3xl italic text-ink">Nothing here yet</p>
-						<p class="mx-auto mt-2 max-w-sm text-sm text-ink-muted">
-							{#if selectedLanguage}
-								No {selectedLanguage} movies on {platformName}. Try another language.
-							{:else}
-								We haven't added movies for {platformName} yet. Check back soon.
-							{/if}
-						</p>
-						<a
-							href="/"
-							class="mt-6 inline-flex rounded-full bg-ink px-4 py-2 text-sm font-medium text-canvas transition-opacity hover:opacity-90"
-						>
-							Browse other platforms
-						</a>
-					</div>
-				{/each}
+				<MovieCard
+					{movie}
+					{index}
+					ott={platformName}
+					isActive={selectedMovie?.id === movie.id && isDetailsOpen}
+				/>
+			</button>
+		{:else}
+			<div class="col-span-full flex flex-col items-center py-20 text-center">
+				<span class="stamp rotate-[-8deg] border-[3px] px-5 py-2 text-[1.75rem] text-ink"
+					>Sold out</span
+				>
+				<p class="mt-8 font-display text-title font-extrabold">No films on this screen yet</p>
+				<p class="mt-2 text-ink-muted">
+					{selectedLanguage
+						? `Nothing in ${selectedLanguage}. Try another language.`
+						: 'Check back soon, or try another screen.'}
+				</p>
+				<a href="/" class="ticket-toggle mt-8 border-paper bg-paper text-on-paper"
+					>Back to the box office</a
+				>
 			</div>
-		</section>
-	</div>
+		{/each}
+	</section>
 </main>
 
 {#if isDetailsOpen && selectedMovie}
@@ -230,34 +184,59 @@
 		movie={selectedMovie}
 		ott={platformName}
 		logoUrl={data.platform?.logo_url}
+		position="{String(selectedIndex + 1).padStart(2, '0')} / {String(
+			filteredMovies.length
+		).padStart(2, '0')}"
 		onclose={closeMovieDetails}
+		onprev={selectedIndex > 0 ? () => step(-1) : null}
+		onnext={selectedIndex < filteredMovies.length - 1 ? () => step(1) : null}
 	/>
 {/if}
 
 <style>
-	.platform-light {
-		background:
-			radial-gradient(
-				70% 120% at 0% 0%,
-				color-mix(in srgb, var(--brand) 30%, transparent),
-				transparent 60%
-			),
-			radial-gradient(
-				50% 90% at 100% 100%,
-				color-mix(in srgb, var(--brand) 14%, transparent),
-				transparent 70%
-			);
+	/* light bulbs around the marquee */
+	.marquee::before {
+		content: '';
+		position: absolute;
+		inset: 8px;
+		border: 3px dotted rgb(var(--color-ink) / 0.45);
+		border-radius: 0.875rem;
+		pointer-events: none;
+		animation: bulbs 2.4s steps(2) infinite;
 	}
 
-	.card-in {
-		animation: card-in 650ms var(--ease-out) both;
-		animation-delay: var(--delay);
+	.letter {
+		display: inline-block;
+		border-radius: 4px;
+		background: rgb(var(--color-paper));
+		color: rgb(var(--color-on-paper));
+		font-family: var(--font-display);
+		font-weight: 800;
+		font-size: clamp(1.75rem, 1rem + 3vw, 3.25rem);
+		line-height: 1;
+		padding: 0.12em 0.18em 0.16em;
+		box-shadow: inset 0 -3px 0 rgb(var(--color-paper-line));
 	}
 
-	@keyframes card-in {
+	.print {
+		animation: print 650ms var(--ease-out) backwards;
+		animation-delay: var(--d);
+	}
+
+	@keyframes print {
 		from {
 			opacity: 0;
-			transform: translateY(14px);
+			transform: translateY(-14px);
+			clip-path: inset(0 0 100% 0);
+		}
+		to {
+			clip-path: inset(-60px);
+		}
+	}
+
+	@keyframes bulbs {
+		50% {
+			opacity: 0.3;
 		}
 	}
 </style>
