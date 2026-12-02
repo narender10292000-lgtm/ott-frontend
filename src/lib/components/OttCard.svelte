@@ -1,81 +1,80 @@
 <script lang="ts">
-	import { goto } from '$app/navigation';
-	import { getLocalPlatformLogo, type platform as Platform } from '$lib';
+	import { getPlatformTheme, type platform as Platform } from '$lib';
+	import PlatformLogo from './PlatformLogo.svelte';
 
-	let { platform }: { platform: Platform } = $props();
+	let { platform, index = 0 }: { platform: Platform; index?: number } = $props();
 
-	let logoFailed = $state(false);
-	const localLogo = $derived(getLocalPlatformLogo(platform.name));
-	const logoSrc = $derived(logoFailed || !platform.logo_url ? localLogo : platform.logo_url);
-
-	const handleLogoError = () => {
-		logoFailed = true;
-	};
+	const theme = $derived(getPlatformTheme(platform.name));
+	const href = $derived(`/movies?ott=${encodeURIComponent(platform.name)}&id=${platform.id}`);
 </script>
 
-<button
-	class="group relative aspect-square w-full overflow-hidden rounded-2xl border border-[#222232] bg-[#0e0e16] transition-all duration-300 hover:-translate-y-1 hover:border-[#e8a145]/40 hover:shadow-[0_20px_48px_rgba(0,0,0,0.6),inset_0_0_0_1px_rgba(232,161,69,0.12)]"
-	onclick={() => goto(`/movies?ott=${encodeURIComponent(platform.name)}&id=${platform.id}`)}
+<a
+	{href}
+	class="tile group relative flex aspect-square flex-col justify-between overflow-hidden rounded-panel border border-line/[0.07] bg-surface p-4 shadow-card transition duration-500 ease-out hover:-translate-y-1 hover:border-[color:var(--brand-line)] sm:aspect-[5/4] sm:p-5"
+	style="--brand: {theme.color}; --delay: {index * 60}ms"
+	aria-label="Browse movies on {platform.name}"
 >
-	<!-- top edge highlight -->
+	<!-- brand light -->
 	<div
-		class="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/[0.20] to-transparent"
+		class="brand-glow pointer-events-none absolute inset-0 opacity-70 transition-opacity duration-500 group-hover:opacity-100"
 	></div>
+	<div class="grain pointer-events-none absolute inset-0 opacity-20"></div>
 
-	<!-- always-on faint glow, brightens on hover -->
-	<div
-		class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgba(232,161,69,0.15),transparent_65%)] opacity-80 transition-opacity duration-500 group-hover:opacity-100"
-	></div>
-
-	<!-- shimmer sweep on hover -->
-	<div class="shimmer pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100"></div>
-
-	<!-- logo -->
-	<div
-		class="absolute inset-0 flex items-center justify-center px-5 pb-6 pt-2 sm:px-8 sm:pb-10 sm:pt-4"
-	>
-		<img
-			src={logoSrc}
-			alt="{platform.name} logo"
-			onerror={handleLogoError}
-			loading="lazy"
-			decoding="async"
-			class="max-h-full max-w-full object-contain transition-transform duration-500 group-hover:scale-105"
-		/>
-	</div>
-
-	<!-- tags -->
-	<div class="absolute bottom-0 right-0 p-3">
-		<div class="flex flex-wrap gap-1.5">
-			{#each platform.tags as tag}
-				<span
-					class="rounded-full bg-white/[0.08] px-1.5 py-[2px] text-[8px] font-semibold uppercase tracking-[0.08em] text-white/55 backdrop-blur-sm sm:px-2.5 sm:py-[3px] sm:text-[12px] sm:tracking-[0.1em]"
-				>
-					{tag.name}
-				</span>
-			{/each}
+	<div class="relative flex items-start justify-between gap-3">
+		<div class="flex h-12 max-w-[78%] items-center sm:h-14">
+			<PlatformLogo
+				name={platform.name}
+				logoUrl={platform.logo_url}
+				class="h-full w-auto max-w-full drop-shadow-[0_6px_18px_rgba(0,0,0,0.45)] transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+			/>
 		</div>
+		<span
+			class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-line/10 bg-canvas/40 text-ink-muted backdrop-blur transition duration-500 ease-out group-hover:rotate-[-45deg] group-hover:border-transparent group-hover:bg-ink group-hover:text-canvas"
+			aria-hidden="true"
+		>
+			<svg
+				class="h-3.5 w-3.5"
+				viewBox="0 0 16 16"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="1.8"
+			>
+				<path d="M3 8h10M9 4l4 4-4 4" stroke-linecap="round" stroke-linejoin="round" />
+			</svg>
+		</span>
 	</div>
-</button>
+
+	<div class="relative">
+		<h3 class="text-base font-semibold tracking-tight text-ink sm:text-lg">{platform.name}</h3>
+		{#if platform.tags?.length}
+			<p class="mt-1 truncate text-xs capitalize text-ink-muted">
+				{platform.tags.map((tag) => tag.name).join(' · ')}
+			</p>
+		{/if}
+	</div>
+</a>
 
 <style>
-	.shimmer::after {
-		content: '';
-		position: absolute;
-		inset: 0;
-		background: linear-gradient(
-			108deg,
-			transparent 38%,
-			rgba(255, 255, 255, 0.05) 50%,
-			transparent 62%
-		);
-		transform: translateX(-100%);
-		animation: shimmer-sweep 0.65s ease forwards;
+	.tile {
+		--brand-line: color-mix(in srgb, var(--brand) 45%, transparent);
+		animation: tile-in 700ms var(--ease-out) both;
+		animation-delay: var(--delay);
 	}
 
-	@keyframes shimmer-sweep {
-		to {
-			transform: translateX(150%);
+	.brand-glow {
+		background:
+			radial-gradient(
+				110% 90% at 100% 0%,
+				color-mix(in srgb, var(--brand) 38%, transparent),
+				transparent 60%
+			),
+			linear-gradient(to top, color-mix(in srgb, var(--brand) 10%, transparent), transparent 55%);
+	}
+
+	@keyframes tile-in {
+		from {
+			opacity: 0;
+			transform: translateY(16px);
 		}
 	}
 </style>

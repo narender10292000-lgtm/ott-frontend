@@ -4,12 +4,15 @@
 	import 'swiper/css/pagination';
 	import { cubicOut, quintOut } from 'svelte/easing';
 	import TrailerPlayer from './TrailerPlayer.svelte';
-	import { getLocalPlatformLogo, type movie as MovieItem } from '$lib';
+	import PosterArt from './PosterArt.svelte';
+	import PlatformLogo from './PlatformLogo.svelte';
+	import { daysBetween, formatDate, getYear, type movie as MovieItem } from '$lib';
 
 	register();
 
 	export let movie: MovieItem;
 	export let ott: string | null = null;
+	export let logoUrl: string | null | undefined = null;
 	export let onclose: () => void;
 
 	let failedImages: string[] = [];
@@ -17,13 +20,14 @@
 	$: slides = [movie.images?.poster, movie.images?.still1, movie.images?.still2].filter(
 		(image): image is string => Boolean(image) && !failedImages.includes(image as string)
 	);
-	$: ottLogo = ott ? getLocalPlatformLogo(ott) : undefined;
-
-	const formatDate = (dateValue: string) => {
-		const date = new Date(dateValue);
-		if (Number.isNaN(date.getTime())) return dateValue;
-		return date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
-	};
+	$: year = getYear(movie.release_date);
+	$: daysToStreaming = daysBetween(movie.release_date, movie.ott_release_date);
+	$: credits = [
+		{ label: 'Director', value: movie.director },
+		{ label: 'Music', value: movie.music_director },
+		{ label: 'Lead actor', value: movie.cast?.actor },
+		{ label: 'Lead actress', value: movie.cast?.actress }
+	].filter((credit) => credit.value);
 
 	const popupSwiperAction = (node: HTMLElement, currentSlides: string[]) => {
 		const swiperEl = node as HTMLElement & {
@@ -47,28 +51,28 @@
 		return { update: applyConfig };
 	};
 
-	const veil = (_node: Element, { duration = 260 } = {}) => ({
+	const veil = (_node: Element, { duration = 280 } = {}) => ({
 		duration,
 		easing: cubicOut,
-		css: (t: number) => `opacity: ${t}; backdrop-filter: blur(${t * 6}px);`
+		css: (t: number) => `opacity: ${t};`
 	});
 
-	const portalMorph = (_node: Element, { duration = 620 } = {}) => ({
-		duration,
-		easing: quintOut,
-		css: (t: number, u: number) => {
-			const pulse = Math.sin(Math.PI * t) * 0.07;
-			const sx = 0.66 + 0.34 * t + pulse;
-			const sy = 0.34 + 0.66 * t - pulse * 0.6;
-			return `
-				transform-origin: 0% 0%;
-				transform: perspective(1100px) translate3d(${u * 22}px, ${u * 52}px, 0) rotateX(${u * 9}deg) rotateY(${-u * 7}deg) scale(${sx}, ${sy});
-				clip-path: inset(${u * 22}% ${u * 22 * 0.35}% ${u * 22 * 0.2}% ${u * 22 * 0.1}% round ${26 - t * 8}px);
-				opacity: ${t};
-				filter: blur(${u * 4}px) saturate(${0.75 + t * 0.25});
-			`;
-		}
-	});
+	// Slides up as a sheet on phones; rises and scales in as a dialog on larger screens.
+	const sheet = (_node: Element, { duration = 520 } = {}) => {
+		const isPhone = window.matchMedia('(max-width: 639px)').matches;
+		return {
+			duration,
+			easing: quintOut,
+			css: (t: number, u: number) =>
+				isPhone
+					? `transform: translateY(${u * 100}%);`
+					: `opacity: ${t}; transform: translateY(${u * 24}px) scale(${0.97 + 0.03 * t});`
+		};
+	};
+
+	const focusOnMount = (node: HTMLElement) => {
+		node.focus({ preventScroll: true });
+	};
 </script>
 
 <svelte:window
@@ -79,193 +83,204 @@
 
 <div
 	transition:veil
-	class="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-[6px] p-4 sm:p-5"
-	role="button"
-	tabindex="0"
+	class="fixed inset-0 z-50 flex items-end justify-center bg-canvas/70 backdrop-blur-md sm:items-center sm:p-6"
+	role="presentation"
 	onclick={(e) => {
 		if (e.target === e.currentTarget) onclose();
 	}}
-	onkeydown={(e) => {
-		if (e.key === 'Enter' || e.key === ' ') onclose();
-	}}
 >
 	<div
-		transition:portalMorph
-		class="modal-shell flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-white/[0.06] bg-[#0d0d14] shadow-[0_32px_80px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,255,255,0.06)]"
+		transition:sheet
+		class="relative flex max-h-[92dvh] w-full max-w-3xl flex-col overflow-hidden rounded-t-panel border border-line/[0.08] bg-surface shadow-pop sm:max-h-[88vh] sm:rounded-panel"
+		role="dialog"
+		aria-modal="true"
+		aria-labelledby="movie-dialog-title"
 	>
-		<!-- Hero banner -->
-		<div class="relative h-64 overflow-hidden sm:h-72">
-			{#if slides.length > 0}
-				<swiper-container
-					use:popupSwiperAction={slides}
-					class="movie-swiper absolute inset-0 h-full w-full"
-					init="false"
-				>
-					{#each slides as still, index}
-						<swiper-slide>
-							<img
-								src={still}
-								alt={`${movie.title} still ${index + 1}`}
-								onerror={() => (failedImages = [...failedImages, still])}
-								loading="eager"
-								decoding="async"
-								class="h-full w-full object-cover"
-							/>
-						</swiper-slide>
-					{/each}
-				</swiper-container>
-			{/if}
+		<!-- close -->
+		<button
+			type="button"
+			aria-label="Close"
+			class="absolute right-3 top-3 z-20 flex h-9 w-9 items-center justify-center rounded-full border border-line/15 bg-canvas/60 text-ink backdrop-blur-md transition-colors hover:bg-ink hover:text-canvas"
+			use:focusOnMount
+			onclick={onclose}
+		>
+			<svg class="h-4 w-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8">
+				<path d="M4 4l8 8M12 4l-8 8" stroke-linecap="round" />
+			</svg>
+		</button>
 
-			<!-- gradient scrim -->
-			<div
-				class="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"
-			></div>
+		<div class="modal-content min-h-0 flex-1 overflow-y-auto overscroll-contain">
+			<!-- backdrop -->
+			<div class="relative h-56 overflow-hidden sm:h-72">
+				<div class="absolute inset-0">
+					<PosterArt title={movie.title} variant="backdrop" />
+				</div>
+				{#if slides.length > 0}
+					<swiper-container
+						use:popupSwiperAction={slides}
+						class="movie-swiper absolute inset-0 h-full w-full"
+						init="false"
+					>
+						{#each slides as still, index (still)}
+							<swiper-slide>
+								<img
+									src={still}
+									alt={`${movie.title} still ${index + 1}`}
+									onerror={() => (failedImages = [...failedImages, still])}
+									loading="eager"
+									decoding="async"
+									class="h-full w-full object-cover"
+								/>
+							</swiper-slide>
+						{/each}
+					</swiper-container>
+				{/if}
+				<div
+					class="pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-surface via-surface/40 to-transparent"
+				></div>
+				<!-- grab handle on phones -->
+				<div
+					class="absolute left-1/2 top-2.5 z-10 h-1 w-10 -translate-x-1/2 rounded-full bg-ink/40 sm:hidden"
+				></div>
+			</div>
 
-			<!-- close -->
-			<button
-				type="button"
-				aria-label="Close"
-				class="absolute right-3 top-3 z-10 flex h-6 items-center justify-center rounded-full border border-white/10 bg-black/50 px-2.5 text-[11px] font-medium text-white/70 transition-colors hover:bg-white/20 hover:text-white backdrop-blur-sm"
-				onclick={onclose}
-			>
-				close
-			</button>
-
-			<!-- title + rating overlay -->
-			<div class="absolute bottom-0 left-0 right-0 z-10 px-5 pb-2 sm:px-6">
-				<div class="inline-block rounded-xl bg-black/40 px-3 py-2 backdrop-blur-sm">
-					<h2 class="text-lg font-black leading-tight text-white sm:text-xl">{movie.title}</h2>
-					<div class="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1">
+			<div class="relative z-10 -mt-20 space-y-7 px-5 pb-8 sm:-mt-24 sm:px-8">
+				<!-- title -->
+				<header>
+					{#if ott}
+						<span
+							class="chip mb-4 border-line/15 bg-canvas/60 py-1 pl-1.5 pr-3 text-ink backdrop-blur-md"
+						>
+							<span class="flex h-5 items-center">
+								<PlatformLogo name={ott} {logoUrl} class="h-full w-auto max-w-[3.5rem]" />
+							</span>
+							Streaming on {ott}
+						</span>
+					{/if}
+					<h2
+						id="movie-dialog-title"
+						class="font-display text-4xl leading-[1] tracking-[-0.01em] text-ink sm:text-5xl"
+					>
+						{movie.title}
+					</h2>
+					<div class="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-ink-muted">
 						{#if movie.rating}
-							<span class="flex items-center gap-1">
-								<svg class="h-3 w-3 text-[#e8a145]" viewBox="0 0 20 20" fill="currentColor">
+							<span class="inline-flex items-center gap-1 font-semibold text-ink">
+								<svg
+									class="h-4 w-4 text-rating"
+									viewBox="0 0 20 20"
+									fill="currentColor"
+									aria-hidden="true"
+								>
 									<path
-										d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"
+										d="M9.05 2.93c.3-.92 1.6-.92 1.9 0l1.07 3.29a1 1 0 00.95.69h3.46c.97 0 1.37 1.24.59 1.81l-2.8 2.03a1 1 0 00-.36 1.12l1.07 3.29c.3.92-.76 1.69-1.54 1.12l-2.8-2.03a1 1 0 00-1.18 0l-2.8 2.03c-.78.57-1.84-.2-1.54-1.12l1.07-3.29a1 1 0 00-.36-1.12L2.98 8.72c-.78-.57-.38-1.81.59-1.81h3.46a1 1 0 00.95-.69l1.07-3.29z"
 									/>
 								</svg>
-								<span class="text-sm font-bold text-[#e8a145]">{movie.rating}</span>
-								<span class="text-[10px] text-white/40">/10</span>
+								{movie.rating}<span class="font-normal text-ink-faint">/10</span>
 							</span>
 						{/if}
 						{#if movie.content_rating}
 							<span
-								class="rounded border border-white/20 px-1.5 py-px text-[10px] font-bold uppercase tracking-wide text-white/50"
+								class="rounded-md border border-line/20 px-1.5 py-px text-[11px] font-semibold uppercase tracking-wide text-ink-muted"
 								>{movie.content_rating}</span
 							>
 						{/if}
-						{#if movie.tags?.length}
-							<span class="text-[11px] capitalize text-white/50">{movie.tags.join(', ')}</span>
-						{/if}
+						{#if year}<span>{year}</span>{/if}
 						{#if movie.languages?.length}
-							{#if movie.tags?.length}
-								<span class="text-white/25">·</span>
-							{/if}
-							<span class="text-[11px] text-white/50">{movie.languages.join(', ')}</span>
+							<span class="text-ink-faint" aria-hidden="true">·</span>
+							<span>{movie.languages.join(', ')}</span>
 						{/if}
 					</div>
-					{#if ott}
-						<div class="mt-2 flex flex-wrap items-center gap-1.5">
-							<div
-								class="flex items-center gap-1 rounded-md border border-white/10 bg-white/10 px-1.5 py-1"
-							>
-								{#if ottLogo}
-									<img
-										src={ottLogo}
-										alt={ott}
-										loading="lazy"
-										decoding="async"
-										class="h-3 w-3 object-contain"
-									/>
-								{/if}
-								<span class="text-[9px] capitalize text-white/60">{ott}</span>
-							</div>
+					{#if movie.tags?.length}
+						<div class="mt-4 flex flex-wrap gap-1.5">
+							{#each movie.tags as tag (tag)}
+								<span class="chip capitalize">{tag}</span>
+							{/each}
 						</div>
 					{/if}
-				</div>
-			</div>
-		</div>
+				</header>
 
-		<!-- Scrollable body -->
-		<div class="modal-content min-h-0 flex-1 overflow-y-auto">
-			<div class="px-5 py-4 sm:px-6 space-y-4">
-				<!-- Trailer -->
+				<!-- trailer (renders nothing when the movie has no trailer) -->
 				<TrailerPlayer trailerUrl={movie.trailer_url} title={movie.title} />
 
-				<!-- Dates timeline -->
-				<div class="flex items-start gap-2">
-					<!-- Theatrical card -->
-					<div class="flex-1 rounded-xl border border-white/[0.06] bg-white/[0.02] px-3.5 py-3">
-						<p class="mt-0.5 text-[9px] font-semibold uppercase tracking-[0.16em] text-[#32324a]">
-							🎬 Theatrical
+				<!-- story -->
+				{#if movie.description}
+					<section>
+						<h3 class="eyebrow mb-2">The story</h3>
+						<p class="text-[15px] leading-relaxed text-ink-muted sm:text-base">
+							{movie.description}
 						</p>
+					</section>
+				{/if}
 
-						<p class="mt-1.5 text-sm font-black tabular-nums text-[#7070a0]">
-							{formatDate(movie.release_date)}
-						</p>
-					</div>
-
-					<!-- Timeline connector -->
-					<div class="flex flex-col items-center pt-4 shrink-0">
-						<div class="h-1.5 w-1.5 rounded-full bg-[#32324a]"></div>
-						<div class="h-px w-8 bg-gradient-to-r from-[#32324a] to-[#6e520e]"></div>
-						<div class="h-1.5 w-1.5 rounded-full bg-[#e8a145]"></div>
-					</div>
-
-					<!-- OTT card -->
-					<div class="flex-1 rounded-xl border border-[#e8a145]/20 bg-[#1a1208]/60 px-3.5 py-3">
-						<p class="mt-0.5 text-[9px] font-semibold uppercase tracking-[0.16em] text-[#6e520e]">
-							📺 OTT Release
-						</p>
-						<p class="mt-1.5 text-sm font-black tabular-nums text-[#e8a145]">
-							{formatDate(movie.ott_release_date)}
-						</p>
-					</div>
-				</div>
-				<!-- Description -->
-				<p class="border-l-2 border-[#e8a145]/50 pl-3 text-[13px] leading-relaxed text-[#6a6a82]">
-					{movie.description}
-				</p>
-
-				<!-- Crew & cast -->
-				<div
-					class="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-white/[0.06] bg-white/[0.04]"
-				>
-					{#each [{ dot: '#7070a0', label: 'Director', value: movie.director }, { dot: '#5a8a6a', label: 'Music', value: movie.music_director }, { dot: '#e8a145', label: 'Actor', value: movie.cast?.actor }, { dot: '#c47ab0', label: 'Actress', value: movie.cast?.actress }] as cell}
-						<div class="flex items-center gap-2.5 bg-[#0d0d14] px-3.5 py-2.5">
-							<span class="mt-px h-1.5 w-1.5 shrink-0 rounded-full" style="background:{cell.dot}"
-							></span>
-							<div class="min-w-0">
-								<p class="text-[9px] font-semibold uppercase tracking-[0.14em] text-[#32324a]">
-									{cell.label}
-								</p>
-								<p class="truncate text-[12px] font-medium text-[#9090b0]">{cell.value}</p>
-							</div>
+				<!-- release timeline -->
+				<section>
+					<h3 class="eyebrow mb-3">Release</h3>
+					<div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-3">
+						<div class="rounded-card border border-line/[0.07] bg-line/[0.02] px-4 py-3">
+							<p class="text-[11px] uppercase tracking-[0.14em] text-ink-faint">In theatres</p>
+							<p class="mt-1 text-sm font-semibold tabular-nums text-ink">
+								{formatDate(movie.release_date) || '—'}
+							</p>
 						</div>
-					{/each}
-				</div>
+						<div class="flex flex-col items-center gap-1 text-ink-faint">
+							<div class="flex items-center">
+								<span class="h-1.5 w-1.5 rounded-full bg-ink-faint"></span>
+								<span class="h-px w-6 bg-gradient-to-r from-ink-faint to-accent sm:w-10"></span>
+								<span class="h-1.5 w-1.5 rounded-full bg-accent"></span>
+							</div>
+							{#if daysToStreaming !== null && daysToStreaming >= 0}
+								<span class="whitespace-nowrap text-[10px] tabular-nums"
+									>{daysToStreaming} days</span
+								>
+							{/if}
+						</div>
+						<div class="rounded-card border border-accent/25 bg-accent/[0.06] px-4 py-3">
+							<p class="text-[11px] uppercase tracking-[0.14em] text-accent/80">Streaming</p>
+							<p class="mt-1 text-sm font-semibold tabular-nums text-accent">
+								{formatDate(movie.ott_release_date) || '—'}
+							</p>
+						</div>
+					</div>
+				</section>
+
+				<!-- credits -->
+				{#if credits.length}
+					<section>
+						<h3 class="eyebrow mb-3">Cast &amp; crew</h3>
+						<dl
+							class="grid grid-cols-2 gap-px overflow-hidden rounded-card border border-line/[0.07] bg-line/[0.07]"
+						>
+							{#each credits as credit (credit.label)}
+								<div class="bg-surface px-4 py-3">
+									<dt class="text-[11px] uppercase tracking-[0.14em] text-ink-faint">
+										{credit.label}
+									</dt>
+									<dd class="mt-0.5 truncate text-sm font-medium text-ink">{credit.value}</dd>
+								</div>
+							{/each}
+						</dl>
+					</section>
+				{/if}
 			</div>
 		</div>
 	</div>
 </div>
 
 <style>
-	.modal-shell {
-		will-change: transform, opacity, filter;
-	}
-
 	.modal-content {
-		animation: modal-settle 420ms cubic-bezier(0.22, 1, 0.36, 1);
+		animation: modal-settle 520ms var(--ease-out);
 	}
 
 	:global(.movie-swiper .swiper-pagination-bullets) {
-		bottom: 0.75rem;
+		bottom: 5.5rem !important;
 	}
 
 	:global(.movie-swiper .swiper-pagination-bullet) {
-		height: 0.45rem;
-		width: 0.45rem;
+		height: 0.4rem;
+		width: 0.4rem;
 		margin: 0 0.18rem;
-		background: rgba(255, 255, 255, 0.35);
+		background: rgb(var(--color-ink) / 0.4);
 		opacity: 1;
 		transition: all 220ms ease;
 	}
@@ -273,17 +288,13 @@
 	:global(.movie-swiper .swiper-pagination-bullet-active) {
 		width: 1.1rem;
 		border-radius: 999px;
-		background: #e8a145;
+		background: rgb(var(--color-accent));
 	}
 
 	@keyframes modal-settle {
 		from {
 			opacity: 0;
 			transform: translateY(10px);
-		}
-		to {
-			opacity: 1;
-			transform: translateY(0);
 		}
 	}
 </style>
