@@ -3,30 +3,21 @@
 	import 'swiper/css';
 	import 'swiper/css/pagination';
 	import { cubicOut, quintOut } from 'svelte/easing';
+	import TrailerPlayer from './TrailerPlayer.svelte';
+	import { getLocalPlatformLogo, type movie as MovieItem } from '$lib';
 
 	register();
 
-	type MovieItem = {
-		title: string;
-		genre: string;
-		description: string;
-		release_date: string;
-		ott_release_date: string;
-		director: string;
-		music_director: string;
-		cast: { actor: string; actress: string };
-		images: { poster: string; still1: string; still2: string };
-		ottLogos: string[];
-		trailer_url?: string;
-		rating?: number;
-		certification?: string;
-		languages?: string[];
-	};
-
 	export let movie: MovieItem;
+	export let ott: string | null = null;
 	export let onclose: () => void;
 
-	$: slides = [movie.images.poster, movie.images.still1, movie.images.still2].filter(Boolean);
+	let failedImages: string[] = [];
+
+	$: slides = [movie.images?.poster, movie.images?.still1, movie.images?.still2].filter(
+		(image): image is string => Boolean(image) && !failedImages.includes(image as string)
+	);
+	$: ottLogo = ott ? getLocalPlatformLogo(ott) : undefined;
 
 	const formatDate = (dateValue: string) => {
 		const date = new Date(dateValue);
@@ -115,6 +106,7 @@
 							<img
 								src={still}
 								alt={`${movie.title} still ${index + 1}`}
+								onerror={() => (failedImages = [...failedImages, still])}
 								loading="eager"
 								decoding="async"
 								class="h-full w-full object-cover"
@@ -161,41 +153,34 @@
 								>{movie.content_rating}</span
 							>
 						{/if}
-						<span class="text-[11px] text-white/50">{movie.genre}</span>
+						{#if movie.tags?.length}
+							<span class="text-[11px] capitalize text-white/50">{movie.tags.join(', ')}</span>
+						{/if}
 						{#if movie.languages?.length}
-							<span class="text-white/25">·</span>
+							{#if movie.tags?.length}
+								<span class="text-white/25">·</span>
+							{/if}
 							<span class="text-[11px] text-white/50">{movie.languages.join(', ')}</span>
 						{/if}
 					</div>
-					<div class="mt-2 flex flex-wrap items-center gap-1.5">
-						{#if movie.trailer_url}
-							<a
-								href={movie.trailer_url}
-								target="_blank"
-								rel="noopener noreferrer"
-								class="flex items-center gap-1 rounded-md bg-[#e52020]/90 px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-white transition-opacity hover:opacity-85"
-							>
-								<svg class="h-2 w-2" viewBox="0 0 24 24" fill="currentColor"
-									><path d="M8 5v14l11-7z" /></svg
-								>
-								Trailer
-							</a>
-						{/if}
-						{#each movie.ottLogos as ott}
+					{#if ott}
+						<div class="mt-2 flex flex-wrap items-center gap-1.5">
 							<div
 								class="flex items-center gap-1 rounded-md border border-white/10 bg-white/10 px-1.5 py-1"
 							>
-								<img
-									src="/{ott}.png"
-									alt={ott}
-									loading="lazy"
-									decoding="async"
-									class="h-3 w-3 object-contain"
-								/>
+								{#if ottLogo}
+									<img
+										src={ottLogo}
+										alt={ott}
+										loading="lazy"
+										decoding="async"
+										class="h-3 w-3 object-contain"
+									/>
+								{/if}
 								<span class="text-[9px] capitalize text-white/60">{ott}</span>
 							</div>
-						{/each}
-					</div>
+						</div>
+					{/if}
 				</div>
 			</div>
 		</div>
@@ -203,6 +188,9 @@
 		<!-- Scrollable body -->
 		<div class="modal-content min-h-0 flex-1 overflow-y-auto">
 			<div class="px-5 py-4 sm:px-6 space-y-4">
+				<!-- Trailer -->
+				<TrailerPlayer trailerUrl={movie.trailer_url} title={movie.title} />
+
 				<!-- Dates timeline -->
 				<div class="flex items-start gap-2">
 					<!-- Theatrical card -->
@@ -242,7 +230,7 @@
 				<div
 					class="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-white/[0.06] bg-white/[0.04]"
 				>
-					{#each [{ dot: '#7070a0', label: 'Director', value: movie.director }, { dot: '#5a8a6a', label: 'Music', value: movie.music_director }, { dot: '#e8a145', label: 'Actor', value: movie.cast.actor }, { dot: '#c47ab0', label: 'Actress', value: movie.cast.actress }] as cell}
+					{#each [{ dot: '#7070a0', label: 'Director', value: movie.director }, { dot: '#5a8a6a', label: 'Music', value: movie.music_director }, { dot: '#e8a145', label: 'Actor', value: movie.cast?.actor }, { dot: '#c47ab0', label: 'Actress', value: movie.cast?.actress }] as cell}
 						<div class="flex items-center gap-2.5 bg-[#0d0d14] px-3.5 py-2.5">
 							<span class="mt-px h-1.5 w-1.5 shrink-0 rounded-full" style="background:{cell.dot}"
 							></span>
