@@ -5,15 +5,6 @@
 	import type { platform } from '$lib';
 	import type { PageData } from './$types';
 	export let data: PageData;
-	let ottList = [
-		{ name: 'Netflix', logo: '/netflix.png', tags: ['Thriller', 'Drama'] },
-		{ name: 'Amazon Prime', logo: '/prime.png', tags: ['Action', 'Sci-Fi'] },
-		{ name: 'JioHotstar', logo: '/jio-hotstar.png', tags: ['Sports', 'Reality'] },
-		{ name: 'Sony LIV', logo: '/sonyliv.png', tags: ['Comedy', 'Crime'] },
-		{ name: 'ZEE5', logo: '/zee5.png', tags: ['Romance', 'Horror'] },
-		{ name: 'Apple TV+', logo: '/apple-tv.png', tags: ['Drama', 'Sci-Fi'] },
-		{ name: 'Aha', logo: '/aha.png', tags: ['Telugu', 'Comedy'] }
-	];
 	let platforms: platform[] = data.platformsList ?? [];
 
 	onMount(() => {
@@ -46,7 +37,7 @@
 				<div
 					class="flex items-baseline gap-1.5 rounded-lg border border-[#1e1e2c] bg-[#111118] px-3 py-1.5"
 				>
-					<span class="text-sm font-bold text-white">{ottList.length}</span>
+					<span class="text-sm font-bold text-white">{platforms.length}</span>
 					<span class="text-[10px] uppercase tracking-wider text-[#3e3e56]">platforms</span>
 				</div>
 				<div
@@ -59,16 +50,8 @@
 		</section>
 
 		<section class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-			{#each platforms as item}
-				{@const x = item.logo_url || item.logo}
+			{#each platforms as item (item.id)}
 				<OttCard platform={item} />
-			{:else}
-				<p class="col-span-full text-center text-sm italic text-white/50">
-					No platforms available.
-				</p>
-			{/each}
-			{#each ottList as ott}
-				<OttCard platform={ott} />
 			{:else}
 				<p class="col-span-full text-center text-sm italic text-white/50">
 					No platforms available.
