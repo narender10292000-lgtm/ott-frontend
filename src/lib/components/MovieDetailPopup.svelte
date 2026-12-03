@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { cubicOut, quintOut } from 'svelte/easing';
+	import { cubicIn, cubicOut, quintOut } from 'svelte/easing';
 	import TrailerPlayer from './TrailerPlayer.svelte';
 	import Barcode from './Barcode.svelte';
 	import PlatformLogo from './PlatformLogo.svelte';
@@ -85,17 +85,53 @@
 
 	// On phones the pass slides up as a sheet when it opens, then slides in from the side when
 	// stepping to the next or previous movie. On desktop it drops in with a slight tilt.
-	const pass = (_node: Element, { duration = 560, step = 0 } = {}) => {
-		const isPhone = window.matchMedia('(max-width: 639px)').matches;
+	const isPhone = () => window.matchMedia('(max-width: 639px)').matches;
+
+	// Ease-out with a slight overshoot, so a dealt ticket settles into place.
+	const settle = (t: number) => {
+		const c = 1.2;
+		return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2);
+	};
+
+	// Opening: slides up as a sheet on phones; drops in with a slight tilt on desktop.
+	// Stepping on phones: the new ticket is dealt in from the side it comes from, tilted,
+	// and straightens as it lands.
+	const pass = (_node: Element, { step = 0 } = {}) => {
+		if (!isPhone())
+			return {
+				duration: 560,
+				easing: quintOut,
+				css: (t: number, u: number) =>
+					`opacity: ${t}; transform: translateY(${u * 40}px) rotate(${u * -2}deg);`
+			};
+		if (!step)
+			return {
+				duration: 560,
+				easing: quintOut,
+				css: (_t: number, u: number) => `transform: translateY(${u * 100}%);`
+			};
 		return {
-			duration: isPhone && step ? 420 : duration,
-			easing: quintOut,
-			css: (t: number, u: number) => {
-				if (!isPhone)
-					return `opacity: ${t}; transform: translateY(${u * 40}px) rotate(${u * -2}deg);`;
-				if (step) return `opacity: ${0.4 + 0.6 * t}; transform: translateX(${u * step * 100}%);`;
-				return `transform: translateY(${u * 100}%);`;
-			}
+			duration: 620,
+			easing: settle,
+			css: (t: number, u: number) =>
+				`transform-origin: 50% 100%;
+				transform: translateX(${u * step * 110}%) translateY(${u * 24}px) rotate(${u * step * 9}deg) scale(${0.94 + 0.06 * t});
+				opacity: ${Math.min(1, 0.3 + t * 1.4)};`
+		};
+	};
+
+	// Stepping on phones: the old ticket is flicked away the other way, shrinking and fading,
+	// while the new one comes in. Nothing on desktop or when closing.
+	const passOut = (_node: Element, { step = 0 } = {}) => {
+		if (!step || !isPhone()) return { duration: 0 };
+		return {
+			duration: 380,
+			easing: cubicIn,
+			css: (t: number, u: number) =>
+				`transform-origin: 50% 100%;
+				transform: translateX(${-u * step * 45}%) translateY(${u * 30}px) rotate(${-u * step * 7}deg) scale(${1 - u * 0.1});
+				opacity: ${t};
+				pointer-events: none;`
 		};
 	};
 
@@ -149,176 +185,181 @@
 			if (e.target === e.currentTarget) onclose();
 		}}
 	>
-		{#key movie.id}
-			<div
-				in:pass={{ step: direction }}
-				class="relative mx-auto w-full max-w-[58rem] text-on-paper"
-				role="dialog"
-				aria-modal="true"
-				aria-labelledby="pass-title"
-			>
-				<!-- top: trailer or image, title, rating -->
-				<div class="rounded-t-pass bg-paper p-2.5 sm:p-3.5">
-					<button
-						type="button"
-						aria-label="Close"
-						class="absolute right-4 top-4 z-40 flex h-9 items-center gap-1.5 rounded-full bg-on-paper/80 px-3 text-small font-semibold text-paper backdrop-blur hover:bg-on-paper sm:right-6 sm:top-6"
-						use:focusOnMount
-						onclick={onclose}
-					>
-						<svg
-							class="h-3.5 w-3.5"
-							viewBox="0 0 16 16"
-							fill="none"
-							stroke="currentColor"
-							stroke-width="2"
+		<!-- one grid cell, so the outgoing and incoming tickets overlap while they animate;
+		     bottom-aligned so the sheet does not jump when the old ticket is removed -->
+		<div class="grid items-end">
+			{#key movie.id}
+				<div
+					in:pass={{ step: direction }}
+					out:passOut={{ step: direction }}
+					class="relative mx-auto w-full max-w-[58rem] text-on-paper [grid-area:1/1]"
+					role="dialog"
+					aria-modal="true"
+					aria-labelledby="pass-title"
+				>
+					<!-- top: trailer or image, title, rating -->
+					<div class="rounded-t-pass bg-paper p-2.5 sm:p-3.5">
+						<button
+							type="button"
+							aria-label="Close"
+							class="absolute right-4 top-4 z-40 flex h-9 items-center gap-1.5 rounded-full bg-on-paper/80 px-3 text-small font-semibold text-paper backdrop-blur hover:bg-on-paper sm:right-6 sm:top-6"
+							use:focusOnMount
+							onclick={onclose}
 						>
-							<path d="M4 4l8 8M12 4l-8 8" stroke-linecap="round" />
-						</svg>
-						<span class="hidden sm:inline">Close</span>
-					</button>
+							<svg
+								class="h-3.5 w-3.5"
+								viewBox="0 0 16 16"
+								fill="none"
+								stroke="currentColor"
+								stroke-width="2"
+							>
+								<path d="M4 4l8 8M12 4l-8 8" stroke-linecap="round" />
+							</svg>
+							<span class="hidden sm:inline">Close</span>
+						</button>
 
-					{#if hasTrailer}
-						<TrailerPlayer trailerUrl={movie.trailer_url} title={movie.title} />
-					{:else if image}
-						<img
-							src={image}
-							alt="{movie.title} still"
-							class="fade-in aspect-[2.4/1] w-full rounded-xl object-cover"
-						/>
-					{/if}
+						{#if hasTrailer}
+							<TrailerPlayer trailerUrl={movie.trailer_url} title={movie.title} />
+						{:else if image}
+							<img
+								src={image}
+								alt="{movie.title} still"
+								class="fade-in aspect-[2.4/1] w-full rounded-xl object-cover"
+							/>
+						{/if}
 
-					<div
-						class="flex items-end justify-between gap-5 px-2.5 pb-5 sm:px-4 sm:pb-6 {hasTrailer ||
-						image
-							? 'pt-5 sm:pt-6'
-							: 'pt-14 sm:pt-8'}"
-					>
-						<div class="min-w-0">
-							<p class="ticket-label text-paper-muted">
-								Admit one{ott ? ` · ${ott}` : ''}{position ? ` · ${position}` : ''}
-							</p>
-							<h2 id="pass-title" class="mt-2.5 font-display text-display font-extrabold">
-								{movie.title}
-							</h2>
-							<p class="mt-3 text-small text-on-paper/60">
-								{[
-									year,
-									movie.content_rating && `Rated ${movie.content_rating}`,
-									movie.languages?.join(', ')
-								]
-									.filter(Boolean)
-									.join(' · ')}
-							</p>
-							{#if movie.tags?.length}
-								<div class="mt-3 flex flex-wrap gap-1.5">
-									{#each movie.tags as tag (tag)}
-										<span class="stamp">{tag}</span>
-									{/each}
+						<div
+							class="flex items-end justify-between gap-5 px-2.5 pb-5 sm:px-4 sm:pb-6 {hasTrailer ||
+							image
+								? 'pt-5 sm:pt-6'
+								: 'pt-14 sm:pt-8'}"
+						>
+							<div class="min-w-0">
+								<p class="ticket-label text-paper-muted">
+									Admit one{ott ? ` · ${ott}` : ''}{position ? ` · ${position}` : ''}
+								</p>
+								<h2 id="pass-title" class="mt-2.5 font-display text-display font-extrabold">
+									{movie.title}
+								</h2>
+								<p class="mt-3 text-small text-on-paper/60">
+									{[
+										year,
+										movie.content_rating && `Rated ${movie.content_rating}`,
+										movie.languages?.join(', ')
+									]
+										.filter(Boolean)
+										.join(' · ')}
+								</p>
+								{#if movie.tags?.length}
+									<div class="mt-3 flex flex-wrap gap-1.5">
+										{#each movie.tags as tag (tag)}
+											<span class="stamp">{tag}</span>
+										{/each}
+									</div>
+								{/if}
+							</div>
+							{#if movie.rating}
+								<div class="shrink-0 text-right">
+									<p class="ticket-label text-paper-muted">Rating</p>
+									<p
+										class="font-display text-[2.75rem] font-extrabold leading-none tracking-[-0.05em] sm:text-[4.25rem]"
+									>
+										{movie.rating}
+									</p>
 								</div>
 							{/if}
 						</div>
-						{#if movie.rating}
-							<div class="shrink-0 text-right">
-								<p class="ticket-label text-paper-muted">Rating</p>
-								<p
-									class="font-display text-[2.75rem] font-extrabold leading-none tracking-[-0.05em] sm:text-[4.25rem]"
-								>
-									{movie.rating}
-								</p>
-							</div>
-						{/if}
 					</div>
-				</div>
 
-				<!-- tear line -->
-				<div class="tear relative h-6 bg-paper" aria-hidden="true">
+					<!-- tear line -->
+					<div class="tear relative h-6 bg-paper" aria-hidden="true">
+						<div
+							class="absolute inset-x-6 top-[11px] border-t-2 border-dashed border-paper-line"
+						></div>
+					</div>
+
+					<!-- the trip: theatres -> streaming -->
 					<div
-						class="absolute inset-x-6 top-[11px] border-t-2 border-dashed border-paper-line"
-					></div>
-				</div>
-
-				<!-- the trip: theatres -> streaming -->
-				<div
-					class="grid grid-cols-[1fr_auto_1fr] items-center gap-3 bg-paper px-5 pb-4 pt-2 sm:gap-6 sm:px-8"
-				>
-					<div>
-						<p class="ticket-label text-paper-muted">
-							From<span class="hidden sm:inline"> · Theatres</span>
-						</p>
-						<p
-							class="mt-1.5 font-display text-[2rem] font-extrabold leading-none tracking-[-0.04em] sm:text-[2.75rem]"
-						>
-							THR
-						</p>
-						<p class="mt-1.5 text-small font-semibold">{formatDate(movie.release_date) || '–'}</p>
-					</div>
-					<div class="text-center">
-						{#if daysToStreaming !== null && daysToStreaming >= 0}
-							<p class="font-mono text-label font-semibold tracking-[0.08em]">
-								{daysToStreaming} DAYS
-							</p>
-						{/if}
-						<p class="mt-1 tracking-[0.3em] sm:tracking-[0.5em]" aria-hidden="true">- - - ▶</p>
-					</div>
-					<div class="text-right">
-						<p class="ticket-label text-paper-muted">
-							To<span class="hidden sm:inline"> · Streaming</span>
-						</p>
-						<p
-							class="mt-1.5 font-display text-[2rem] font-extrabold leading-none tracking-[-0.04em] sm:text-[2.75rem]"
-						>
-							{getPlatformCode(ott)}
-						</p>
-						<p class="mt-1.5 text-small font-semibold">
-							{formatDate(movie.ott_release_date) || '–'}
-						</p>
-					</div>
-				</div>
-
-				<!-- story, credits, barcode -->
-				<div
-					class="grid gap-6 rounded-b-pass border-t border-paper-line/70 bg-paper px-5 pb-8 pt-5 sm:grid-cols-[1.15fr_1fr_auto] sm:gap-9 sm:px-8 sm:pb-8"
-				>
-					<div>
-						{#if ott}
-							<p class="mb-3 flex items-center gap-2 text-small font-semibold">
-								<PlatformLogo name={ott} {logoUrl} class="h-6 w-6" />
-								Streaming on {ott}
-							</p>
-						{/if}
-						<p class="text-body text-on-paper/75">{movie.description}</p>
-					</div>
-					{#if credits.length}
-						<dl class="grid grid-cols-2 content-start gap-x-5 gap-y-4">
-							{#each credits as credit, index (index)}
-								<div class="min-w-0">
-									<dt class="ticket-label text-paper-muted">{credit.label}</dt>
-									<dd class="mt-1 font-semibold">{credit.value}</dd>
-								</div>
-							{/each}
-						</dl>
-					{/if}
-					<div class="hidden flex-col items-end justify-between gap-3 sm:flex">
-						<Barcode seed={movie.id} bars={36} height={64} />
-						<span class="ticket-label text-paper-muted">{movie.id.slice(0, 8)}</span>
-					</div>
-				</div>
-
-				<!-- phone controls -->
-				<div
-					class="flex justify-between bg-canvas px-5 py-4 font-mono text-label font-semibold uppercase tracking-[0.12em] text-ink-muted sm:hidden"
-				>
-					<button type="button" disabled={!onprev} class="disabled:opacity-30" onclick={goPrev}
-						>← Prev</button
+						class="grid grid-cols-[1fr_auto_1fr] items-center gap-3 bg-paper px-5 pb-4 pt-2 sm:gap-6 sm:px-8"
 					>
-					<span>{position}</span>
-					<button type="button" disabled={!onnext} class="disabled:opacity-30" onclick={goNext}
-						>Next →</button
+						<div>
+							<p class="ticket-label text-paper-muted">
+								From<span class="hidden sm:inline"> · Theatres</span>
+							</p>
+							<p
+								class="mt-1.5 font-display text-[2rem] font-extrabold leading-none tracking-[-0.04em] sm:text-[2.75rem]"
+							>
+								THR
+							</p>
+							<p class="mt-1.5 text-small font-semibold">{formatDate(movie.release_date) || '–'}</p>
+						</div>
+						<div class="text-center">
+							{#if daysToStreaming !== null && daysToStreaming >= 0}
+								<p class="font-mono text-label font-semibold tracking-[0.08em]">
+									{daysToStreaming} DAYS
+								</p>
+							{/if}
+							<p class="mt-1 tracking-[0.3em] sm:tracking-[0.5em]" aria-hidden="true">- - - ▶</p>
+						</div>
+						<div class="text-right">
+							<p class="ticket-label text-paper-muted">
+								To<span class="hidden sm:inline"> · Streaming</span>
+							</p>
+							<p
+								class="mt-1.5 font-display text-[2rem] font-extrabold leading-none tracking-[-0.04em] sm:text-[2.75rem]"
+							>
+								{getPlatformCode(ott)}
+							</p>
+							<p class="mt-1.5 text-small font-semibold">
+								{formatDate(movie.ott_release_date) || '–'}
+							</p>
+						</div>
+					</div>
+
+					<!-- story, credits, barcode -->
+					<div
+						class="grid gap-6 rounded-b-pass border-t border-paper-line/70 bg-paper px-5 pb-8 pt-5 sm:grid-cols-[1.15fr_1fr_auto] sm:gap-9 sm:px-8 sm:pb-8"
 					>
+						<div>
+							{#if ott}
+								<p class="mb-3 flex items-center gap-2 text-small font-semibold">
+									<PlatformLogo name={ott} {logoUrl} class="h-6 w-6" />
+									Streaming on {ott}
+								</p>
+							{/if}
+							<p class="text-body text-on-paper/75">{movie.description}</p>
+						</div>
+						{#if credits.length}
+							<dl class="grid grid-cols-2 content-start gap-x-5 gap-y-4">
+								{#each credits as credit, index (index)}
+									<div class="min-w-0">
+										<dt class="ticket-label text-paper-muted">{credit.label}</dt>
+										<dd class="mt-1 font-semibold">{credit.value}</dd>
+									</div>
+								{/each}
+							</dl>
+						{/if}
+						<div class="hidden flex-col items-end justify-between gap-3 sm:flex">
+							<Barcode seed={movie.id} bars={36} height={64} />
+							<span class="ticket-label text-paper-muted">{movie.id.slice(0, 8)}</span>
+						</div>
+					</div>
+
+					<!-- phone controls -->
+					<div
+						class="flex justify-between bg-canvas px-5 py-4 font-mono text-label font-semibold uppercase tracking-[0.12em] text-ink-muted sm:hidden"
+					>
+						<button type="button" disabled={!onprev} class="disabled:opacity-30" onclick={goPrev}
+							>← Prev</button
+						>
+						<span>{position}</span>
+						<button type="button" disabled={!onnext} class="disabled:opacity-30" onclick={goNext}
+							>Next →</button
+						>
+					</div>
 				</div>
-			</div>
-		{/key}
+			{/key}
+		</div>
 	</div>
 </div>
 
