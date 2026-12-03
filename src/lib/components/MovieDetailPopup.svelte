@@ -62,16 +62,40 @@
 		css: (t: number) => `opacity: ${t};`
 	});
 
-	// Slides up as a sheet on phones; drops in with a slight tilt, like a ticket, on desktop.
-	const pass = (_node: Element, { duration = 560 } = {}) => {
+	// Which way the last step went: 0 when the pass first opens, 1 for next, -1 for previous.
+	let direction = 0;
+	let scroller: HTMLDivElement | undefined;
+
+	const startStep = (step: number) => {
+		direction = step;
+		scroller?.scrollTo({ top: 0 });
+	};
+
+	const goPrev = () => {
+		if (!onprev) return;
+		startStep(-1);
+		onprev();
+	};
+
+	const goNext = () => {
+		if (!onnext) return;
+		startStep(1);
+		onnext();
+	};
+
+	// On phones the pass slides up as a sheet when it opens, then slides in from the side when
+	// stepping to the next or previous movie. On desktop it drops in with a slight tilt.
+	const pass = (_node: Element, { duration = 560, step = 0 } = {}) => {
 		const isPhone = window.matchMedia('(max-width: 639px)').matches;
 		return {
-			duration,
+			duration: isPhone && step ? 420 : duration,
 			easing: quintOut,
-			css: (t: number, u: number) =>
-				isPhone
-					? `transform: translateY(${u * 100}%);`
-					: `opacity: ${t}; transform: translateY(${u * 40}px) rotate(${u * -2}deg);`
+			css: (t: number, u: number) => {
+				if (!isPhone)
+					return `opacity: ${t}; transform: translateY(${u * 40}px) rotate(${u * -2}deg);`;
+				if (step) return `opacity: ${0.4 + 0.6 * t}; transform: translateX(${u * step * 100}%);`;
+				return `transform: translateY(${u * 100}%);`;
+			}
 		};
 	};
 
@@ -79,8 +103,8 @@
 
 	const onKeydown = (event: KeyboardEvent) => {
 		if (event.key === 'Escape') onclose();
-		else if (event.key === 'ArrowLeft') onprev?.();
-		else if (event.key === 'ArrowRight') onnext?.();
+		else if (event.key === 'ArrowLeft') goPrev();
+		else if (event.key === 'ArrowRight') goNext();
 	};
 </script>
 
@@ -102,7 +126,7 @@
 			type="button"
 			class="hover:text-ink disabled:opacity-30"
 			disabled={!onprev}
-			onclick={() => onprev?.()}
+			onclick={goPrev}
 		>
 			← Prev ticket
 		</button>
@@ -111,14 +135,15 @@
 			type="button"
 			class="hover:text-ink disabled:opacity-30"
 			disabled={!onnext}
-			onclick={() => onnext?.()}
+			onclick={goNext}
 		>
 			Next ticket →
 		</button>
 	</div>
 
 	<div
-		class="mt-auto min-h-0 overflow-y-auto overscroll-contain pt-12 sm:my-auto sm:px-8 sm:pb-12 sm:pt-4"
+		bind:this={scroller}
+		class="mt-auto min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain pt-12 sm:my-auto sm:px-8 sm:pb-12 sm:pt-4"
 		role="presentation"
 		onclick={(e) => {
 			if (e.target === e.currentTarget) onclose();
@@ -126,7 +151,7 @@
 	>
 		{#key movie.id}
 			<div
-				in:pass
+				in:pass={{ step: direction }}
 				class="relative mx-auto w-full max-w-[58rem] text-on-paper"
 				role="dialog"
 				aria-modal="true"
@@ -284,18 +309,12 @@
 				<div
 					class="flex justify-between bg-canvas px-5 py-4 font-mono text-label font-semibold uppercase tracking-[0.12em] text-ink-muted sm:hidden"
 				>
-					<button
-						type="button"
-						disabled={!onprev}
-						class="disabled:opacity-30"
-						onclick={() => onprev?.()}>← Prev</button
+					<button type="button" disabled={!onprev} class="disabled:opacity-30" onclick={goPrev}
+						>← Prev</button
 					>
 					<span>{position}</span>
-					<button
-						type="button"
-						disabled={!onnext}
-						class="disabled:opacity-30"
-						onclick={() => onnext?.()}>Next →</button
+					<button type="button" disabled={!onnext} class="disabled:opacity-30" onclick={goNext}
+						>Next →</button
 					>
 				</div>
 			</div>
