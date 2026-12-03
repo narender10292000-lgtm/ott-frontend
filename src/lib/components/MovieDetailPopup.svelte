@@ -118,7 +118,7 @@
 	</div>
 
 	<div
-		class="mt-auto min-h-0 overflow-y-auto overscroll-contain pt-12 sm:my-auto sm:px-6 sm:pb-10 sm:pt-0"
+		class="mt-auto min-h-0 overflow-y-auto overscroll-contain pt-12 sm:my-auto sm:px-8 sm:pb-12 sm:pt-4"
 		role="presentation"
 		onclick={(e) => {
 			if (e.target === e.currentTarget) onclose();
