@@ -35,15 +35,18 @@
 		</div>
 
 		{#if fan.length}
-			<div class="relative hidden h-[22rem] lg:block" inert aria-hidden="true">
+			<!-- fanned tickets: below the headline on phones and tablets, beside it on desktop -->
+			<div
+				class="relative mx-auto h-[15.5rem] w-[21rem] max-w-full sm:h-[17rem] sm:w-[27rem] lg:mx-0 lg:h-[22rem] lg:w-auto"
+				inert
+				aria-hidden="true"
+			>
 				{#each fan as item, index (item.id)}
 					<div
-						class="fan absolute w-[25rem]"
-						style="--x: {index * 3}rem; --y: {index * 2.25}rem; --r: {[-9, -3, 4][
-							index
-						]}deg; --d: {index * 120}ms"
+						class="fan absolute w-[18rem] sm:w-[24rem] lg:w-[25rem]"
+						style="--i: {index}; --r: {[-9, -3, 4][index]}deg; --d: {index * 120}ms"
 					>
-						<OttCard platform={item} {index} featured={index === fan.length - 1} />
+						<OttCard platform={item} {index} featured={index === fan.length - 1} still />
 					</div>
 				{/each}
 			</div>
@@ -81,11 +84,17 @@
 		animation: rise 800ms var(--ease-out) both;
 	}
 	.fan {
-		left: var(--x);
-		top: var(--y);
+		left: calc(var(--i) * 1.5rem);
+		top: calc(var(--i) * 1.75rem + 0.75rem);
 		transform: rotate(var(--r));
 		animation: deal 900ms var(--ease-out) both;
 		animation-delay: var(--d);
+	}
+	@media (min-width: 1024px) {
+		.fan {
+			left: calc(var(--i) * 3rem);
+			top: calc(var(--i) * 2.25rem);
+		}
 	}
 	.print {
 		animation: rise 650ms var(--ease-out) both;

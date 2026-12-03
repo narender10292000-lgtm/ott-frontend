@@ -1,16 +1,19 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import type { platform as Platform } from '$lib';
+	import { spotlight } from '$lib/actions/spotlight';
 	import Barcode from './Barcode.svelte';
 	import PlatformLogo from './PlatformLogo.svelte';
 
-	// A platform as an "admit one" ticket. Dark at rest; lifts and turns to paper on hover.
-	// Clicking tears the stub off, then opens the platform.
+	// A platform as an "admit one" ticket. Dark at rest; lifts and turns to paper when lit
+	// (hovered, or crossing the middle of the screen on touch devices). Clicking tears the stub
+	// off, then opens the platform. `featured` keeps it lit, `static` turns off the spotlight.
 	let {
 		platform,
 		index = 0,
-		featured = false
-	}: { platform: Platform; index?: number; featured?: boolean } = $props();
+		featured = false,
+		still = false
+	}: { platform: Platform; index?: number; featured?: boolean; still?: boolean } = $props();
 
 	let isTorn = $state(false);
 	const href = $derived(`/movies?ott=${encodeURIComponent(platform.name)}&id=${platform.id}`);
@@ -28,33 +31,25 @@
 <a
 	{href}
 	onclick={open}
-	class="ticket group h-44 transition duration-500 ease-out hover:-translate-y-2 hover:rotate-[-1.2deg] hover:bg-paper hover:text-on-paper hover:shadow-lift sm:h-48 {featured
-		? 'ticket-paper shadow-lift'
-		: ''}"
+	use:spotlight={!still}
+	class="ticket group h-44 transition duration-500 ease-out active:scale-[0.98] lit:-translate-y-2 lit:rotate-[-1.2deg] lit:bg-paper lit:text-on-paper lit:shadow-lift sm:h-48"
+	class:is-lit={featured}
 	class:is-torn={isTorn}
 	aria-label="Browse movies on {platform.name}"
 >
 	<div
-		class="ticket-stub stub w-[5.5rem] items-center py-4 transition-transform duration-300 ease-out group-hover:border-paper-line sm:w-28"
+		class="ticket-stub stub w-[5.5rem] items-center py-4 transition-transform duration-300 ease-out group-lit:border-paper-line sm:w-28"
 	>
 		<PlatformLogo
 			name={platform.name}
 			logoUrl={platform.logo_url}
 			class="h-12 w-12 sm:h-14 sm:w-14"
 		/>
-		<span
-			class="ticket-label text-ink-faint group-hover:text-paper-muted {featured
-				? 'text-paper-muted'
-				: ''}">Scr {screen}</span
-		>
+		<span class="ticket-label text-ink-faint group-lit:text-paper-muted">Scr {screen}</span>
 	</div>
 
 	<div class="flex min-w-0 flex-1 flex-col px-5 py-4">
-		<p
-			class="ticket-label text-ink-faint group-hover:text-paper-muted {featured
-				? 'text-paper-muted'
-				: ''}"
-		>
+		<p class="ticket-label truncate text-ink-faint group-lit:text-paper-muted">
 			Admit one · streaming
 		</p>
 		<h3 class="mt-2 truncate font-display text-title font-extrabold">{platform.name}</h3>
@@ -67,10 +62,10 @@
 		{/if}
 		<div class="mt-auto flex items-end justify-between gap-3">
 			<span class="text-small font-semibold">
-				<span class="group-hover:hidden {featured ? 'hidden' : ''}">Browse →</span>
-				<span class="hidden group-hover:inline {featured ? '!inline' : ''}">Enter →</span>
+				<span class="group-lit:hidden">Browse →</span>
+				<span class="hidden group-lit:inline">Enter →</span>
 			</span>
-			<Barcode seed={platform.id} bars={24} class="opacity-40 group-hover:opacity-90" />
+			<Barcode seed={platform.id} bars={24} class="opacity-40 group-lit:opacity-90" />
 		</div>
 	</div>
 </a>

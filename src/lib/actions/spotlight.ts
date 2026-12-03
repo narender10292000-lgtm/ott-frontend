@@ -1,0 +1,36 @@
+import type { Action } from 'svelte/action';
+
+// On touch screens there is no hover, so the ticket crossing the middle of the screen gets the
+// `is-lit` class while scrolling; tickets use the `lit:` Tailwind variant for that state.
+// With a mouse this does nothing and plain hover is used instead.
+
+let observer: IntersectionObserver | null = null;
+let users = 0;
+
+const getObserver = () =>
+	(observer ??= new IntersectionObserver(
+		(entries) => {
+			for (const entry of entries) entry.target.classList.toggle('is-lit', entry.isIntersecting);
+		},
+		// a thin band across the middle of the viewport
+		{ rootMargin: '-45% 0px -45% 0px' }
+	));
+
+export const spotlight: Action<HTMLElement, boolean | undefined> = (node, enabled = true) => {
+	if (!enabled || !window.matchMedia('(hover: none)').matches) return;
+
+	users += 1;
+	getObserver().observe(node);
+
+	return {
+		destroy() {
+			observer?.unobserve(node);
+			node.classList.remove('is-lit');
+			users -= 1;
+			if (users === 0) {
+				observer?.disconnect();
+				observer = null;
+			}
+		}
+	};
+};

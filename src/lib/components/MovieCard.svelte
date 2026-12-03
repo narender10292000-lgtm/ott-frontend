@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { formatDate, getYear, type movie as Movie } from '$lib';
+	import { spotlight } from '$lib/actions/spotlight';
 
 	// A movie as a ticket: the stub carries the rating, the main part the essentials.
 	export let movie: Movie;
@@ -12,11 +13,11 @@
 </script>
 
 <article
-	class="ticket group h-full min-h-[13rem] transition duration-500 ease-out hover:-translate-y-1.5 hover:rotate-[0.8deg] hover:bg-paper hover:text-on-paper hover:shadow-lift {isActive
-		? 'ticket-paper shadow-lift'
-		: ''}"
+	use:spotlight
+	class="ticket group h-full min-h-[13rem] transition duration-500 ease-out lit:-translate-y-1.5 lit:rotate-[0.8deg] lit:bg-paper lit:text-on-paper lit:shadow-lift"
+	class:is-lit={isActive}
 >
-	<div class="ticket-stub w-24 p-4 group-hover:border-paper-line sm:w-32 sm:p-5">
+	<div class="ticket-stub w-24 p-4 group-lit:border-paper-line sm:w-32 sm:p-5">
 		<span class="ticket-label opacity-60">Rating</span>
 		<span
 			class="font-display text-[2.5rem] font-extrabold leading-none tracking-[-0.05em] sm:text-[3.5rem]"
@@ -39,9 +40,7 @@
 			</div>
 			{#if movie.trailer_url}
 				<span
-					class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-paper text-on-paper group-hover:bg-on-paper group-hover:text-paper sm:h-11 sm:w-11 {isActive
-						? '!bg-on-paper !text-paper'
-						: ''}"
+					class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-paper text-on-paper group-lit:bg-on-paper group-lit:text-paper sm:h-11 sm:w-11"
 					title="Has a trailer"
 				>
 					<svg class="ml-0.5 h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"

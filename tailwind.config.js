@@ -1,6 +1,16 @@
 /** Reads a color token from src/app.css so Tailwind's opacity modifier (bg-paper/80) works. */
 const token = (name) => `rgb(var(--color-${name}) / <alpha-value>)`;
 
+/**
+ * `lit:` styles a ticket that is in focus: hovered with a mouse, or given the `is-lit` class
+ * (the ticket in the middle of the screen on touch devices, see $lib/actions/spotlight.ts).
+ * `group-lit:` does the same for children of a `group` ticket.
+ */
+const litVariants = ({ addVariant }) => {
+	addVariant('lit', ['@media (hover: hover) { &:hover }', '&.is-lit']);
+	addVariant('group-lit', ['@media (hover: hover) { .group:hover & }', '.group.is-lit &']);
+};
+
 /** @type {import('tailwindcss').Config} */
 export default {
 	content: ['./src/**/*.{html,js,svelte,ts}'],
@@ -50,5 +60,5 @@ export default {
 			}
 		}
 	},
-	plugins: []
+	plugins: [litVariants]
 };

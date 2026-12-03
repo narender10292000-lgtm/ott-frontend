@@ -149,7 +149,7 @@
 		{#each filteredMovies as movie, index (movie.id)}
 			<button
 				type="button"
-				class="print rounded-ticket text-left"
+				class="print rounded-ticket text-left transition-transform active:scale-[0.98]"
 				style="--d: {Math.min(index, 10) * 60}ms"
 				onclick={() => openMovieDetails(movie)}
 			>
