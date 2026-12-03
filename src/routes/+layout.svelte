@@ -23,9 +23,9 @@
 		<slot />
 	</div>
 
-	<footer class="border-t border-line px-5 py-8 sm:px-8 lg:px-12">
+	<footer class="border-t border-line py-8">
 		<div
-			class="mx-auto flex max-w-7xl flex-col gap-2 font-mono text-label uppercase tracking-[0.12em] text-ink-faint sm:flex-row sm:items-center sm:justify-between"
+			class="mx-auto flex max-w-7xl flex-col gap-2 px-5 font-mono sm:px-8 lg:px-12 text-label uppercase tracking-[0.12em] text-ink-faint sm:flex-row sm:items-center sm:justify-between"
 		>
 			<p>
 				<span

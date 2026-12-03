@@ -23,7 +23,7 @@
 
 <main class="pb-20">
 	<section
-		class="mx-auto grid max-w-7xl items-center gap-10 px-5 pb-14 pt-12 sm:px-8 sm:pt-16 lg:grid-cols-[1fr_32rem] lg:px-12 lg:pb-20 lg:pt-20"
+		class="mx-auto grid max-w-7xl items-center gap-12 px-5 pb-12 pt-10 sm:px-8 sm:pb-16 sm:pt-16 lg:grid-cols-[1fr_30rem] lg:gap-16 lg:px-12 lg:pb-24 lg:pt-24"
 	>
 		<div class="rise">
 			<p class="ticket-label text-ink-faint">★ ★ ★ &nbsp;A movie guide for streaming</p>
@@ -37,13 +37,13 @@
 		{#if fan.length}
 			<!-- fanned tickets: below the headline on phones and tablets, beside it on desktop -->
 			<div
-				class="relative mx-auto h-[15.5rem] w-[21rem] max-w-full sm:h-[17rem] sm:w-[27rem] lg:mx-0 lg:h-[22rem] lg:w-auto"
+				class="relative h-[14.5rem] w-full sm:h-[17rem] sm:w-[28rem] lg:h-[20rem] lg:w-auto"
 				inert
 				aria-hidden="true"
 			>
 				{#each fan as item, index (item.id)}
 					<div
-						class="fan absolute w-[18rem] sm:w-[24rem] lg:w-[25rem]"
+						class="fan absolute w-[17.5rem] sm:w-[24rem] lg:w-[25rem]"
 						style="--i: {index}; --r: {[-9, -3, 4][index]}deg; --d: {index * 120}ms"
 					>
 						<OttCard platform={item} {index} featured={index === fan.length - 1} still />
@@ -54,14 +54,14 @@
 	</section>
 
 	<section class="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12" aria-labelledby="screens-heading">
-		<div class="flex items-end justify-between gap-4 border-t border-line pb-5 pt-7">
+		<div class="flex items-end justify-between gap-4 border-t border-line pb-6 pt-8 sm:pt-10">
 			<h2 id="screens-heading" class="font-display text-title font-extrabold">All screens</h2>
 			<p class="ticket-label text-ink-faint">
 				{String(platforms.length).padStart(2, '0')} screens
 			</p>
 		</div>
 
-		<div class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+		<div class="grid gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3">
 			{#each platforms as item, index (item.id)}
 				<div class="print" style="--d: {index * 60}ms">
 					<OttCard platform={item} {index} />
@@ -83,16 +83,23 @@
 	.rise {
 		animation: rise 800ms var(--ease-out) both;
 	}
+	/* phone: centred under the headline, tilted tickets kept inside the screen edges */
 	.fan {
-		left: calc(var(--i) * 1.5rem);
-		top: calc(var(--i) * 1.75rem + 0.75rem);
+		left: calc(50% - 9.5rem + var(--i) * 1rem);
+		top: calc(var(--i) * 1.5rem + 1rem);
 		transform: rotate(var(--r));
 		animation: deal 900ms var(--ease-out) both;
 		animation-delay: var(--d);
 	}
+	@media (min-width: 640px) {
+		.fan {
+			left: calc(var(--i) * 1.75rem + 0.5rem);
+			top: calc(var(--i) * 1.75rem + 0.75rem);
+		}
+	}
 	@media (min-width: 1024px) {
 		.fan {
-			left: calc(var(--i) * 3rem);
+			left: calc(var(--i) * 2.5rem);
 			top: calc(var(--i) * 2.25rem);
 		}
 	}

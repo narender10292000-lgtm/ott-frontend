@@ -61,7 +61,7 @@
 			</div>
 		{/if}
 		<div class="mt-auto flex items-end justify-between gap-3">
-			<span class="text-small font-semibold">
+			<span class="whitespace-nowrap text-small font-semibold">
 				<span class="group-lit:hidden">Browse →</span>
 				<span class="hidden group-lit:inline">Enter →</span>
 			</span>
