@@ -22,13 +22,32 @@
 	export let onprev: (() => void) | null = null;
 	export let onnext: (() => void) | null = null;
 
-	let failedImages: string[] = [];
+	// The first poster/still that actually loads. It is only shown once loaded, so a broken
+	// image never takes space and then collapses.
+	let image: string | null = null;
+	let imageRequest = 0;
+
+	const findLoadedImage = (candidates: (string | undefined)[]) => {
+		const request = ++imageRequest;
+		image = null;
+		const tryNext = (index: number) => {
+			const src = candidates[index];
+			if (request !== imageRequest || index >= candidates.length) return;
+			if (!src) return tryNext(index + 1);
+			const probe = new Image();
+			probe.onload = () => {
+				if (request === imageRequest) image = src;
+			};
+			probe.onerror = () => tryNext(index + 1);
+			probe.src = src;
+		};
+		tryNext(0);
+	};
 
 	$: year = getYear(movie.release_date);
 	$: hasTrailer = Boolean(getYouTubeId(movie.trailer_url));
-	$: image = [movie.images?.poster, movie.images?.still1, movie.images?.still2].find(
-		(src): src is string => Boolean(src) && !failedImages.includes(src as string)
-	);
+	$: if (!hasTrailer)
+		findLoadedImage([movie.images?.poster, movie.images?.still1, movie.images?.still2]);
 	$: daysToStreaming = daysBetween(movie.release_date, movie.ott_release_date);
 	$: credits = [
 		{ label: 'Directed by', value: movie.director },
@@ -140,8 +159,7 @@
 						<img
 							src={image}
 							alt="{movie.title} still"
-							onerror={() => (failedImages = [...failedImages, image as string])}
-							class="aspect-[2.4/1] w-full rounded-xl object-cover"
+							class="fade-in aspect-[2.4/1] w-full rounded-xl object-cover"
 						/>
 					{/if}
 
@@ -286,6 +304,14 @@
 </div>
 
 <style>
+	.fade-in {
+		animation: fade-in 400ms var(--ease-out);
+	}
+	@keyframes fade-in {
+		from {
+			opacity: 0;
+		}
+	}
 	.tear {
 		background:
 			radial-gradient(circle at 0 50%, rgb(var(--color-canvas)) 12px, transparent 13px),
