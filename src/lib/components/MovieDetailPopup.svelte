@@ -280,7 +280,7 @@
 
 					<!-- the trip: theatres -> streaming -->
 					<div
-						class="grid grid-cols-[auto_1fr_auto] items-end gap-3 bg-paper px-5 pb-4 pt-2 sm:gap-10 sm:px-8"
+						class="grid grid-cols-[1fr_auto_1fr] items-center gap-3 bg-paper px-5 pb-4 pt-2 sm:gap-6 sm:px-8"
 					>
 						<div>
 							<p class="ticket-label text-paper-muted">
@@ -293,20 +293,13 @@
 							</p>
 							<p class="mt-1.5 text-small font-semibold">{formatDate(movie.release_date) || '–'}</p>
 						</div>
-						<!-- the route: an open dot at the theatre, a dashed line, a filled dot at streaming -->
-						<div class="relative mb-[2.6rem] sm:mb-[3rem]">
-							<div class="border-t-2 border-dashed border-paper-line" aria-hidden="true"></div>
-							<span
-								class="absolute -top-[5px] left-0 h-2.5 w-2.5 rounded-full border-2 border-on-paper bg-paper"
-							></span>
-							<span class="absolute -top-[5px] right-0 h-2.5 w-2.5 rounded-full bg-on-paper"></span>
+						<div class="text-center">
 							{#if daysToStreaming !== null && daysToStreaming >= 0}
-								<p
-									class="absolute -top-[0.5rem] left-1/2 -translate-x-1/2 whitespace-nowrap bg-paper px-2 font-mono text-[0.6875rem] font-semibold leading-none tracking-[0.08em] sm:text-[0.75rem]"
-								>
+								<p class="font-mono text-label font-semibold tracking-[0.08em]">
 									{daysToStreaming} DAYS
 								</p>
 							{/if}
+							<p class="mt-1 tracking-[0.3em] sm:tracking-[0.5em]" aria-hidden="true">- - - ▶</p>
 						</div>
 						<div class="text-right">
 							<p class="ticket-label text-paper-muted">
