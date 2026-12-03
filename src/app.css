@@ -13,9 +13,12 @@
 		--color-canvas: 10 10 11;
 		--color-line: 31 31 35;
 
-		/* Dark ticket */
-		--color-ticket: 22 22 25;
-		--color-ticket-line: 46 46 51;
+		/* Dark ticket: a soft top-to-bottom sheen, a hairline edge and a drop shadow, so tickets
+		   sit above the page instead of blending into it */
+		--color-ticket: 24 24 27;
+		--color-ticket-top: 32 32 36;
+		--color-ticket-edge: 44 44 49;
+		--color-ticket-line: 52 52 58;
 
 		/* Paper ticket (hover, selected, details) */
 		--color-paper: 242 241 238;
@@ -47,6 +50,9 @@
 		--radius-ticket: 0.875rem;
 		--radius-pass: 1.25rem;
 		--shadow-lift: 0 30px 50px -12px rgb(0 0 0 / 0.8);
+		--shadow-ticket:
+			inset 0 0 0 1px rgb(var(--color-ticket-edge)), inset 0 1px 0 rgb(255 255 255 / 0.1),
+			0 14px 30px -12px rgb(0 0 0), 0 2px 6px rgb(0 0 0 / 0.5);
 		--ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 
 		color-scheme: dark;
@@ -88,6 +94,22 @@
 	/* Base ticket: a stub and a main part split by a dashed tear line with punched holes */
 	.ticket {
 		@apply relative flex rounded-ticket bg-ticket text-ink;
+		background-image: linear-gradient(
+			180deg,
+			rgb(var(--color-ticket-top)),
+			rgb(var(--color-ticket))
+		);
+		box-shadow: var(--shadow-ticket);
+	}
+	/* Paper tickets (selected, lit, or hovered) drop the dark sheen */
+	.ticket-paper,
+	.ticket.is-lit {
+		background-image: none;
+	}
+	@media (hover: hover) {
+		.ticket.group:hover {
+			background-image: none;
+		}
 	}
 	.ticket-paper {
 		@apply bg-paper text-on-paper;

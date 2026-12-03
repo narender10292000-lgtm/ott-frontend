@@ -12,8 +12,8 @@ const getObserver = () =>
 		(entries) => {
 			for (const entry of entries) entry.target.classList.toggle('is-lit', entry.isIntersecting);
 		},
-		// a thin band across the middle of the viewport
-		{ rootMargin: '-45% 0px -45% 0px' }
+		// a thin line across the middle of the viewport, so usually one ticket is lit at a time
+		{ rootMargin: '-49% 0px -49% 0px' }
 	));
 
 export const spotlight: Action<HTMLElement, boolean | undefined> = (node, enabled = true) => {
