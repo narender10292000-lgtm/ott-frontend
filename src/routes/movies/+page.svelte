@@ -2,6 +2,7 @@
 	import MovieCard from '$lib/components/MovieCard.svelte';
 	import MovieDetailPopup from '$lib/components/MovieDetailPopup.svelte';
 	import PlatformLogo from '$lib/components/PlatformLogo.svelte';
+	import SortMenu from '$lib/components/SortMenu.svelte';
 	import { onMount } from 'svelte';
 	import { toast } from 'svelte-sonner';
 	import type { movie as MovieItem } from '$lib';
@@ -17,7 +18,7 @@
 	];
 
 	let selectedLanguage: string | null = null;
-	let sortBy: SortKey = 'rating';
+	let sortBy: string = 'rating';
 	let selectedMovie: MovieItem | null = null;
 	let isDetailsOpen = false;
 
@@ -129,18 +130,7 @@
 					</button>
 				{/each}
 			</div>
-			<label class="flex shrink-0 items-center gap-2">
-				<span class="ticket-label hidden text-ink-faint sm:inline">Sort</span>
-				<select
-					bind:value={sortBy}
-					class="ticket-toggle appearance-none bg-canvas pr-3 text-ink"
-					aria-label="Sort movies"
-				>
-					{#each sortOptions as option (option.key)}
-						<option value={option.key}>{option.label} ▾</option>
-					{/each}
-				</select>
-			</label>
+			<SortMenu bind:value={sortBy} options={sortOptions} />
 		</div>
 	{/if}
 
