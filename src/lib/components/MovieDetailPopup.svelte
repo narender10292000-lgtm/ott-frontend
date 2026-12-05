@@ -354,21 +354,159 @@
 							</div>
 						{/if}
 
-						<div
-							class="flex items-end justify-between gap-5 pb-5 sm:px-4 sm:pb-6 {!wide && hasMedia
-								? 'px-5'
-								: 'px-2.5'} {titleOnPicture ? 'pt-3' : hasMedia ? 'pt-5 sm:pt-6' : 'pt-14 sm:pt-8'}"
-						>
-							<div class="mr-auto min-w-0">
-								{#if !titleOnPicture}
-									<p class="ticket-label text-paper-muted">
-										Admit one{ott ? ` · ${ott}` : ''}{position ? ` · ${position}` : ''}
+						{#if !wide}
+							<div
+								class="flex items-end justify-between gap-5 pb-5 sm:px-4 sm:pb-6 {!wide && hasMedia
+									? 'px-5'
+									: 'px-2.5'} {titleOnPicture
+									? 'pt-3'
+									: hasMedia
+										? 'pt-5 sm:pt-6'
+										: 'pt-14 sm:pt-8'}"
+							>
+								<div class="mr-auto min-w-0">
+									{#if !titleOnPicture}
+										<p class="ticket-label text-paper-muted">
+											Admit one{ott ? ` · ${ott}` : ''}{position ? ` · ${position}` : ''}
+										</p>
+										<h2 id="pass-title" class="mt-2.5 font-display text-display font-extrabold">
+											{movie.title}
+										</h2>
+									{/if}
+									<p class="text-small text-on-paper/60 {titleOnPicture ? '' : 'mt-3'}">
+										{[
+											year,
+											movie.content_rating && `Rated ${movie.content_rating}`,
+											movie.languages?.join(', ')
+										]
+											.filter(Boolean)
+											.join(' · ')}
 									</p>
-									<h2 id="pass-title" class="mt-2.5 font-display text-display font-extrabold">
-										{movie.title}
-									</h2>
+									{#if movie.tags?.length}
+										<div class="mt-3 flex flex-wrap gap-1.5">
+											{#each movie.tags as tag (tag)}
+												<span class="stamp">{tag}</span>
+											{/each}
+										</div>
+									{/if}
+									{#if hasTrailer && !playing}
+										<button
+											type="button"
+											class="mt-4 inline-flex items-center gap-2 rounded-full bg-on-paper py-2 pl-2 pr-4 text-small font-semibold text-paper transition-transform active:scale-95"
+											onclick={() => (playing = true)}
+										>
+											<span
+												class="flex h-6 w-6 items-center justify-center rounded-full bg-paper text-on-paper"
+											>
+												<svg class="ml-0.5 h-2.5 w-2.5" viewBox="0 0 24 24" fill="currentColor"
+													><path d="M8 5v14l11-7z" /></svg
+												>
+											</span>
+											Play trailer
+										</button>
+									{/if}
+								</div>
+								{#if movie.rating}
+									<div class="shrink-0 text-right">
+										<p class="ticket-label text-paper-muted">Rating</p>
+										<p
+											class="font-display text-[2.75rem] font-extrabold leading-none tracking-[-0.05em] sm:text-[4.25rem]"
+										>
+											{movie.rating}
+										</p>
+									</div>
 								{/if}
-								<p class="text-small text-on-paper/60 {titleOnPicture ? '' : 'mt-3'}">
+							</div>
+						{/if}
+					</div>
+
+					{#if !wide}
+						<!-- tear line -->
+						<div class="tear relative h-6 bg-paper" aria-hidden="true">
+							<div
+								class="absolute inset-x-6 top-[11px] border-t-2 border-dashed border-paper-line"
+							></div>
+						</div>
+
+						<!-- the trip: theatres -> streaming -->
+						<div
+							class="grid grid-cols-[1fr_auto_1fr] items-center gap-3 bg-paper px-5 pb-4 pt-2 sm:gap-6 sm:px-8"
+						>
+							<div>
+								<p class="ticket-label text-paper-muted">
+									From<span class="hidden sm:inline"> · Theatres</span>
+								</p>
+								<p
+									class="mt-1.5 font-display text-[2rem] font-extrabold leading-none tracking-[-0.04em] sm:text-[2.75rem]"
+								>
+									THR
+								</p>
+								<p class="mt-1.5 text-small font-semibold">
+									{formatDate(movie.release_date) || '–'}
+								</p>
+							</div>
+							<div class="text-center">
+								{#if daysToStreaming !== null && daysToStreaming >= 0}
+									<p class="font-mono text-label font-semibold tracking-[0.08em]">
+										{daysToStreaming} DAYS
+									</p>
+								{/if}
+								<p class="mt-1 tracking-[0.3em] sm:tracking-[0.5em]" aria-hidden="true">- - - ▶</p>
+							</div>
+							<div class="text-right">
+								<p class="ticket-label text-paper-muted">
+									To<span class="hidden sm:inline"> · Streaming</span>
+								</p>
+								<p
+									class="mt-1.5 font-display text-[2rem] font-extrabold leading-none tracking-[-0.04em] sm:text-[2.75rem]"
+								>
+									{getPlatformCode(ott)}
+								</p>
+								<p class="mt-1.5 text-small font-semibold">
+									{formatDate(movie.ott_release_date) || '–'}
+								</p>
+							</div>
+						</div>
+
+						<!-- story, credits, barcode -->
+						<div
+							class="grid gap-6 rounded-b-pass border-t border-paper-line/70 bg-paper px-5 pb-8 pt-5 sm:grid-cols-[1.15fr_1fr_auto] sm:gap-9 sm:px-8 sm:pb-8"
+						>
+							<div>
+								{#if ott}
+									<p class="mb-3 flex items-center gap-2 text-small font-semibold">
+										<PlatformLogo name={ott} {logoUrl} class="h-6 w-6" />
+										Streaming on {ott}
+									</p>
+								{/if}
+								<p class="text-body text-on-paper/75">{movie.description}</p>
+							</div>
+							{#if credits.length}
+								<dl class="grid grid-cols-2 content-start gap-x-5 gap-y-4">
+									{#each credits as credit, index (index)}
+										<div class="min-w-0">
+											<dt class="ticket-label text-paper-muted">{credit.label}</dt>
+											<dd class="mt-1 font-semibold">{credit.value}</dd>
+										</div>
+									{/each}
+								</dl>
+							{/if}
+							<div class="hidden flex-col items-end justify-between gap-3 sm:flex">
+								<Barcode seed={movie.id} bars={36} height={64} />
+								<span class="ticket-label text-paper-muted">{movie.id.slice(0, 8)}</span>
+							</div>
+						</div>
+					{:else}
+						<!-- bigger screens: the details on the left, a stub on the right, split by a tear line -->
+						<div class="-mt-px flex rounded-b-pass bg-paper">
+							<div class="min-w-0 flex-1 px-8 pb-8 pt-5">
+								<p class="ticket-label text-paper-muted">
+									Admit one{ott ? ` · ${ott}` : ''}{position ? ` · ${position}` : ''}
+								</p>
+								<h2 id="pass-title" class="mt-2.5 font-display text-display font-extrabold">
+									{movie.title}
+								</h2>
+								<p class="mt-3 text-small text-on-paper/60">
 									{[
 										year,
 										movie.content_rating && `Rated ${movie.content_rating}`,
@@ -377,116 +515,94 @@
 										.filter(Boolean)
 										.join(' · ')}
 								</p>
-								{#if movie.tags?.length}
-									<div class="mt-3 flex flex-wrap gap-1.5">
-										{#each movie.tags as tag (tag)}
-											<span class="stamp">{tag}</span>
-										{/each}
-									</div>
-								{/if}
-								{#if hasTrailer && !playing}
-									<button
-										type="button"
-										class="mt-4 inline-flex items-center gap-2 rounded-full bg-on-paper py-2 pl-2 pr-4 text-small font-semibold text-paper transition-transform active:scale-95"
-										onclick={() => (playing = true)}
-									>
-										<span
-											class="flex h-6 w-6 items-center justify-center rounded-full bg-paper text-on-paper"
+								<div class="mt-4 flex flex-wrap items-center gap-3">
+									{#if hasTrailer && !playing}
+										<button
+											type="button"
+											class="inline-flex items-center gap-2 rounded-full bg-on-paper py-2 pl-2 pr-4 text-small font-semibold text-paper transition-transform active:scale-95"
+											onclick={() => (playing = true)}
 										>
-											<svg class="ml-0.5 h-2.5 w-2.5" viewBox="0 0 24 24" fill="currentColor"
-												><path d="M8 5v14l11-7z" /></svg
+											<span
+												class="flex h-6 w-6 items-center justify-center rounded-full bg-paper text-on-paper"
 											>
-										</span>
-										Play trailer
-									</button>
+												<svg class="ml-0.5 h-2.5 w-2.5" viewBox="0 0 24 24" fill="currentColor"
+													><path d="M8 5v14l11-7z" /></svg
+												>
+											</span>
+											Play trailer
+										</button>
+									{/if}
+									{#each movie.tags ?? [] as tag (tag)}
+										<span class="stamp">{tag}</span>
+									{/each}
+								</div>
+								<p class="mt-6 max-w-[36rem] text-body text-on-paper/75">{movie.description}</p>
+								{#if credits.length}
+									<dl
+										class="mt-6 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-paper-line/70 pt-5 lg:grid-cols-4"
+									>
+										{#each credits as credit, index (index)}
+											<div class="min-w-0">
+												<dt class="ticket-label text-paper-muted">{credit.label}</dt>
+												<dd class="mt-1 font-semibold">{credit.value}</dd>
+											</div>
+										{/each}
+									</dl>
 								{/if}
 							</div>
-							{#if movie.rating}
-								<div class="shrink-0 text-right">
+
+							<!-- the stub: rating, the trip from theatres to streaming, the barcode -->
+							<div
+								class="relative flex w-[15rem] shrink-0 flex-col border-l-2 border-dashed border-paper-line px-7 pb-7 pt-5"
+							>
+								<span
+									class="absolute -left-[11px] -top-[11px] h-5 w-5 rounded-full bg-canvas"
+									aria-hidden="true"
+								></span>
+								<span
+									class="absolute -bottom-[11px] -left-[11px] h-5 w-5 rounded-full bg-canvas"
+									aria-hidden="true"
+								></span>
+								{#if movie.rating}
 									<p class="ticket-label text-paper-muted">Rating</p>
 									<p
-										class="font-display text-[2.75rem] font-extrabold leading-none tracking-[-0.05em] sm:text-[4.25rem]"
+										class="font-display text-[4rem] font-extrabold leading-none tracking-[-0.05em]"
 									>
 										{movie.rating}
 									</p>
+								{/if}
+								<div class="mt-6 border-t border-paper-line/70 pt-4">
+									<p class="ticket-label text-paper-muted">From · Theatres</p>
+									<p
+										class="mt-1 font-display text-[1.75rem] font-extrabold leading-none tracking-[-0.04em]"
+									>
+										THR
+									</p>
+									<p class="mt-1 text-small font-semibold">
+										{formatDate(movie.release_date) || '–'}
+									</p>
+									{#if daysToStreaming !== null && daysToStreaming >= 0}
+										<p class="my-2.5 font-mono text-label font-semibold tracking-[0.08em]">
+											<span aria-hidden="true">▼ </span>{daysToStreaming} DAYS
+										</p>
+									{/if}
+									<p class="ticket-label text-paper-muted">To · Streaming</p>
+									<p
+										class="mt-1 flex items-center gap-2 font-display text-[1.75rem] font-extrabold leading-none tracking-[-0.04em]"
+									>
+										{getPlatformCode(ott)}
+										{#if ott}<PlatformLogo name={ott} {logoUrl} class="h-6 w-6" />{/if}
+									</p>
+									<p class="mt-1 text-small font-semibold">
+										{formatDate(movie.ott_release_date) || '–'}
+									</p>
 								</div>
-							{/if}
+								<div class="mt-auto pt-6">
+									<Barcode seed={movie.id} bars={30} height={44} />
+								</div>
+							</div>
 						</div>
-					</div>
-
-					<!-- tear line -->
-					<div class="tear relative h-6 bg-paper" aria-hidden="true">
-						<div
-							class="absolute inset-x-6 top-[11px] border-t-2 border-dashed border-paper-line"
-						></div>
-					</div>
-
-					<!-- the trip: theatres -> streaming -->
-					<div
-						class="grid grid-cols-[1fr_auto_1fr] items-center gap-3 bg-paper px-5 pb-4 pt-2 sm:gap-6 sm:px-8"
-					>
-						<div>
-							<p class="ticket-label text-paper-muted">
-								From<span class="hidden sm:inline"> · Theatres</span>
-							</p>
-							<p
-								class="mt-1.5 font-display text-[2rem] font-extrabold leading-none tracking-[-0.04em] sm:text-[2.75rem]"
-							>
-								THR
-							</p>
-							<p class="mt-1.5 text-small font-semibold">{formatDate(movie.release_date) || '–'}</p>
-						</div>
-						<div class="text-center">
-							{#if daysToStreaming !== null && daysToStreaming >= 0}
-								<p class="font-mono text-label font-semibold tracking-[0.08em]">
-									{daysToStreaming} DAYS
-								</p>
-							{/if}
-							<p class="mt-1 tracking-[0.3em] sm:tracking-[0.5em]" aria-hidden="true">- - - ▶</p>
-						</div>
-						<div class="text-right">
-							<p class="ticket-label text-paper-muted">
-								To<span class="hidden sm:inline"> · Streaming</span>
-							</p>
-							<p
-								class="mt-1.5 font-display text-[2rem] font-extrabold leading-none tracking-[-0.04em] sm:text-[2.75rem]"
-							>
-								{getPlatformCode(ott)}
-							</p>
-							<p class="mt-1.5 text-small font-semibold">
-								{formatDate(movie.ott_release_date) || '–'}
-							</p>
-						</div>
-					</div>
-
-					<!-- story, credits, barcode -->
-					<div
-						class="grid gap-6 rounded-b-pass border-t border-paper-line/70 bg-paper px-5 pb-8 pt-5 sm:grid-cols-[1.15fr_1fr_auto] sm:gap-9 sm:px-8 sm:pb-8"
-					>
-						<div>
-							{#if ott}
-								<p class="mb-3 flex items-center gap-2 text-small font-semibold">
-									<PlatformLogo name={ott} {logoUrl} class="h-6 w-6" />
-									Streaming on {ott}
-								</p>
-							{/if}
-							<p class="text-body text-on-paper/75">{movie.description}</p>
-						</div>
-						{#if credits.length}
-							<dl class="grid grid-cols-2 content-start gap-x-5 gap-y-4">
-								{#each credits as credit, index (index)}
-									<div class="min-w-0">
-										<dt class="ticket-label text-paper-muted">{credit.label}</dt>
-										<dd class="mt-1 font-semibold">{credit.value}</dd>
-									</div>
-								{/each}
-							</dl>
-						{/if}
-						<div class="hidden flex-col items-end justify-between gap-3 sm:flex">
-							<Barcode seed={movie.id} bars={36} height={64} />
-							<span class="ticket-label text-paper-muted">{movie.id.slice(0, 8)}</span>
-						</div>
-					</div>
+					{/if}
 
 					<!-- phone controls -->
 					<div
