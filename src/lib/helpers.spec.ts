@@ -1,5 +1,13 @@
 import { describe, it, expect } from 'vitest';
-import { daysBetween, formatDate, getBarcode, getPlatformCode, getYear, hasDarkLogo } from '$lib';
+import {
+	daysBetween,
+	formatDate,
+	getBarcode,
+	getPlatformCode,
+	getYear,
+	hasDarkLogo,
+	orderPlatforms
+} from '$lib';
 
 describe('getPlatformCode', () => {
 	it('takes the first three letters or digits of the name', () => {
@@ -41,5 +49,28 @@ describe('hasDarkLogo', () => {
 		expect(hasDarkLogo(' Amazon Prime ')).toBe(true);
 		expect(hasDarkLogo('Netflix')).toBe(false);
 		expect(hasDarkLogo(null)).toBe(false);
+	});
+});
+
+describe('orderPlatforms', () => {
+	it('keeps only the chosen platforms, in the chosen order', () => {
+		const names = [
+			'Amazon Prime',
+			'Disney+ Hotstar',
+			'Zee5',
+			'Aha',
+			'Apple TV+',
+			'SonyLIV',
+			'Netflix'
+		];
+		const ordered = orderPlatforms(names.map((name) => ({ name }))).map(({ name }) => name);
+		expect(ordered).toEqual([
+			'Netflix',
+			'Amazon Prime',
+			'Disney+ Hotstar',
+			'Apple TV+',
+			'SonyLIV',
+			'Zee5'
+		]);
 	});
 });

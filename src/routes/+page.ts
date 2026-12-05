@@ -1,4 +1,4 @@
-import type { platform } from '$lib';
+import { orderPlatforms, type platform } from '$lib';
 import { appService } from '$lib/services/core/app-service';
 import type { PageLoad } from './$types';
 
@@ -19,7 +19,7 @@ export const load: PageLoad = async () => {
 	try {
 		const response = await appService.platformService.getPlatforms();
 		if (response.status === 'success') {
-			platformsList = response.data;
+			platformsList = orderPlatforms(response.data);
 		}
 	} catch (error) {
 		console.error('Error fetching platforms', error);

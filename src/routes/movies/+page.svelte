@@ -79,13 +79,17 @@
 					<p class="font-mono text-label font-semibold uppercase tracking-[0.24em] text-ink-muted">
 						Now showing on
 					</p>
-					<h1 class="mt-2 flex flex-wrap gap-1 sm:gap-1.5" aria-label={platformName}>
-						{#each platformName.toUpperCase().split('') as letter, index (index)}
-							{#if letter === ' '}
-								<span class="w-3 sm:w-5"></span>
-							{:else}
-								<span class="letter" aria-hidden="true">{letter}</span>
-							{/if}
+					<!-- one tile per letter; a word never splits, it moves to the next line whole -->
+					<h1
+						class="mt-2 flex flex-wrap gap-x-3 gap-y-1.5 sm:gap-x-5 sm:gap-y-2"
+						aria-label={platformName}
+					>
+						{#each platformName.toUpperCase().split(/\s+/) as word, wordIndex (wordIndex)}
+							<span class="flex gap-1 sm:gap-1.5" aria-hidden="true">
+								{#each word.split('') as letter, index (index)}
+									<span class="letter">{letter}</span>
+								{/each}
+							</span>
 						{/each}
 					</h1>
 					{#if data.platform?.tags?.length}
@@ -202,7 +206,7 @@
 		color: rgb(var(--color-on-paper));
 		font-family: var(--font-display);
 		font-weight: 800;
-		font-size: clamp(1.75rem, 1rem + 3vw, 3.25rem);
+		font-size: clamp(1.5rem, 0.85rem + 3vw, 3.25rem);
 		line-height: 1;
 		padding: 0.12em 0.18em 0.16em;
 		box-shadow: inset 0 -3px 0 rgb(var(--color-paper-line));

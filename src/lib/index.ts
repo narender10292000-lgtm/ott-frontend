@@ -115,3 +115,21 @@ export const getBarcode = (seed: string, count = 32): { width: number; gap: numb
 	}
 	return bars;
 };
+
+/**
+ * The platforms the home page shows, in this order. Anything else the API returns is left out.
+ * Names are matched loosely, so "Prime Video" and "Amazon Prime" are both Prime.
+ */
+const PLATFORM_ORDER = ['netflix', 'prime', 'hotstar', 'apple', 'sonyliv', 'zee5'];
+
+const platformRank = (name: string) => {
+	const key = name.toLowerCase().replace(/[^a-z0-9]/g, '');
+	return PLATFORM_ORDER.findIndex((match) => key.includes(match));
+};
+
+export const orderPlatforms = <T extends { name: string }>(platforms: T[]): T[] =>
+	platforms
+		.map((platform) => ({ platform, rank: platformRank(platform.name) }))
+		.filter(({ rank }) => rank !== -1)
+		.sort((a, b) => a.rank - b.rank)
+		.map(({ platform }) => platform);
