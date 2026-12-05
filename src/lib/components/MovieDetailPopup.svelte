@@ -22,32 +22,46 @@
 	export let onprev: (() => void) | null = null;
 	export let onnext: (() => void) | null = null;
 
-	// The first poster/still that actually loads. It is only shown once loaded, so a broken
-	// image never takes space and then collapses.
-	let image: string | null = null;
+	// Images are only shown once they load, so a broken link never takes space and then collapses.
+	// The poster sits beside the title; the stills fill the wide frame on top, next to the trailer.
+	let poster: string | null = null;
+	let stills: string[] = [];
 	let imageRequest = 0;
+	// What the wide frame shows: 'trailer', or the index of a still.
+	let media: 'trailer' | number = 'trailer';
 
-	const findLoadedImage = (candidates: (string | undefined)[]) => {
+	const whenLoaded = (src: string | undefined, onload: () => void) => {
+		if (!src) return;
+		const probe = new Image();
+		probe.onload = onload;
+		probe.src = src;
+	};
+
+	const loadImages = (item: MovieItem) => {
 		const request = ++imageRequest;
-		image = null;
-		const tryNext = (index: number) => {
-			const src = candidates[index];
-			if (request !== imageRequest || index >= candidates.length) return;
-			if (!src) return tryNext(index + 1);
-			const probe = new Image();
-			probe.onload = () => {
-				if (request === imageRequest) image = src;
-			};
-			probe.onerror = () => tryNext(index + 1);
-			probe.src = src;
-		};
-		tryNext(0);
+		poster = null;
+		stills = [];
+		whenLoaded(item.images?.poster, () => {
+			if (request === imageRequest) poster = item.images?.poster ?? null;
+		});
+		const candidates = [item.images?.still1, item.images?.still2];
+		const loaded: (string | undefined)[] = [];
+		candidates.forEach((src, index) =>
+			whenLoaded(src, () => {
+				if (request !== imageRequest) return;
+				loaded[index] = src;
+				stills = loaded.filter((still): still is string => Boolean(still));
+			})
+		);
 	};
 
 	$: year = getYear(movie.release_date);
 	$: hasTrailer = Boolean(getYouTubeId(movie.trailer_url));
-	$: if (!hasTrailer)
-		findLoadedImage([movie.images?.poster, movie.images?.still1, movie.images?.still2]);
+	$: loadImages(movie);
+	$: media = getYouTubeId(movie.trailer_url) ? 'trailer' : 0; // reset on every movie
+	$: still = typeof media === 'number' ? stills[media] : undefined;
+	$: hasMedia = (hasTrailer && media === 'trailer') || Boolean(still);
+	$: mediaCount = stills.length + (hasTrailer ? 1 : 0);
 	$: daysToStreaming = daysBetween(movie.release_date, movie.ott_release_date);
 	$: credits = [
 		{ label: 'Directed by', value: movie.director },
@@ -218,23 +232,67 @@
 							<span class="hidden sm:inline">Close</span>
 						</button>
 
-						{#if hasTrailer}
+						{#if hasTrailer && media === 'trailer'}
 							<TrailerPlayer trailerUrl={movie.trailer_url} title={movie.title} />
-						{:else if image}
-							<img
-								src={image}
-								alt="{movie.title} still"
-								class="fade-in aspect-[2.4/1] w-full rounded-xl object-cover"
-							/>
+						{:else if still}
+							{#key still}
+								<img
+									src={still}
+									alt="{movie.title} still"
+									class="fade-in aspect-video w-full rounded-xl bg-on-paper object-cover sm:aspect-[2.2/1]"
+								/>
+							{/key}
+						{/if}
+
+						<!-- film strip: the trailer and each still, picked into the frame above -->
+						{#if mediaCount > 1}
+							<div
+								class="no-scrollbar mt-1.5 flex gap-2 overflow-x-auto p-1 sm:mt-2"
+								role="group"
+								aria-label="Trailer and stills"
+							>
+								{#if hasTrailer}
+									<button
+										type="button"
+										class="frame"
+										aria-pressed={media === 'trailer'}
+										onclick={() => (media = 'trailer')}
+									>
+										<img
+											src="https://i.ytimg.com/vi/{getYouTubeId(movie.trailer_url)}/mqdefault.jpg"
+											alt=""
+										/>
+										<span class="frame-label">▶ Trailer</span>
+									</button>
+								{/if}
+								{#each stills as src, index (src)}
+									<button
+										type="button"
+										class="frame"
+										aria-pressed={media === index}
+										aria-label="Still {index + 1}"
+										onclick={() => (media = index)}
+									>
+										<img {src} alt="" />
+										<span class="frame-label">Still {String(index + 1).padStart(2, '0')}</span>
+									</button>
+								{/each}
+							</div>
 						{/if}
 
 						<div
-							class="flex items-end justify-between gap-5 px-2.5 pb-5 sm:px-4 sm:pb-6 {hasTrailer ||
-							image
+							class="flex items-end justify-between gap-5 px-2.5 pb-5 sm:px-4 sm:pb-6 {hasMedia
 								? 'pt-5 sm:pt-6'
 								: 'pt-14 sm:pt-8'}"
 						>
-							<div class="min-w-0">
+							{#if poster}
+								<img
+									src={poster}
+									alt="{movie.title} poster"
+									class="poster fade-in w-[4.5rem] shrink-0 self-start rounded-md object-cover sm:w-28"
+								/>
+							{/if}
+							<div class="mr-auto min-w-0">
 								<p class="ticket-label text-paper-muted">
 									Admit one{ott ? ` · ${ott}` : ''}{position ? ` · ${position}` : ''}
 								</p>
@@ -364,6 +422,62 @@
 </div>
 
 <style>
+	/* a film-strip frame: dark, sprocket-edged, the picked one on full opacity with a solid edge */
+	.frame {
+		position: relative;
+		flex: none;
+		width: 7.5rem;
+		aspect-ratio: 16 / 9;
+		overflow: hidden;
+		border-radius: 0.5rem;
+		background: rgb(var(--color-on-paper));
+		outline: 2px solid transparent;
+		outline-offset: 2px;
+		opacity: 0.55;
+		transition:
+			opacity 200ms ease,
+			outline-color 200ms ease;
+	}
+	.frame:hover,
+	.frame[aria-pressed='true'] {
+		opacity: 1;
+	}
+	.frame[aria-pressed='true'] {
+		outline-color: rgb(var(--color-on-paper));
+	}
+	.frame img {
+		height: 100%;
+		width: 100%;
+		object-fit: cover;
+	}
+	.frame-label {
+		position: absolute;
+		inset: auto 0 0 0;
+		padding: 0.75rem 0.4rem 0.25rem;
+		background: linear-gradient(transparent, rgb(0 0 0 / 0.75));
+		color: white;
+		font-family: var(--font-mono);
+		font-size: 0.5625rem;
+		font-weight: 600;
+		letter-spacing: 0.1em;
+		text-align: left;
+		text-transform: uppercase;
+	}
+	@media (min-width: 640px) {
+		.frame {
+			width: 9.5rem;
+		}
+	}
+	/* the poster sits on the pass like a photo clipped to a ticket */
+	.poster {
+		aspect-ratio: 2 / 3;
+		transform: rotate(-2deg);
+		box-shadow:
+			0 0 0 3px rgb(var(--color-paper)),
+			0 0 0 4px rgb(var(--color-paper-line)),
+			0 12px 24px -10px rgb(0 0 0 / 0.5);
+	}
+
 	.fade-in {
 		animation: fade-in 400ms var(--ease-out);
 	}
