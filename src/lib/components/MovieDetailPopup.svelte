@@ -24,17 +24,16 @@
 	export let onnext: (() => void) | null = null;
 
 	// Images are only shown once they load, so a broken link never takes space and then collapses.
-	// The poster sits beside the title; the stills fill the wide frame on top, next to the trailer.
 	let poster: string | null = null;
 	let stills: string[] = [];
+	// Width / height of each loaded picture, to decide how it fits the frame.
+	let ratios: Record<string, number> = {};
 	let imageRequest = 0;
-	// What the wide frame shows: 'trailer', or the index of a still.
-	let media: 'trailer' | number = 'trailer';
 
-	const whenLoaded = (src: string | undefined, onload: () => void) => {
+	const whenLoaded = (src: string | undefined, onload: (ratio: number) => void) => {
 		if (!src) return;
 		const probe = new Image();
-		probe.onload = onload;
+		probe.onload = () => onload(probe.naturalWidth / (probe.naturalHeight || 1));
 		probe.src = src;
 	};
 
@@ -42,32 +41,36 @@
 		const request = ++imageRequest;
 		poster = null;
 		stills = [];
-		whenLoaded(item.images?.poster, () => {
-			if (request === imageRequest) poster = item.images?.poster ?? null;
+		ratios = {};
+		const remember = (src: string, ratio: number) => (ratios = { ...ratios, [src]: ratio });
+		whenLoaded(item.images?.poster, (ratio) => {
+			if (request !== imageRequest || !item.images?.poster) return;
+			remember(item.images.poster, ratio);
+			poster = item.images.poster;
 		});
-		const candidates = [item.images?.still1, item.images?.still2];
 		const loaded: (string | undefined)[] = [];
-		candidates.forEach((src, index) =>
-			whenLoaded(src, () => {
-				if (request !== imageRequest) return;
+		[item.images?.still1, item.images?.still2].forEach((src, index) =>
+			whenLoaded(src, (ratio) => {
+				if (request !== imageRequest || !src) return;
+				remember(src, ratio);
 				loaded[index] = src;
 				stills = loaded.filter((still): still is string => Boolean(still));
 			})
 		);
 	};
 
+	// A picture fills the phone frame when it is roughly as tall as it is wide, or taller;
+	// a wide one is shown whole over a blurred copy of itself, so nothing is cut off.
+	const fillsFrame = (src: string) => (ratios[src] ?? 1) < 1.2;
+
 	$: year = getYear(movie.release_date);
 	$: hasTrailer = Boolean(getYouTubeId(movie.trailer_url));
 	$: loadImages(movie);
-	$: media = getYouTubeId(movie.trailer_url) ? 'trailer' : 0; // reset on every movie
-	$: still = typeof media === 'number' ? stills[media] : undefined;
-	// Every image that loaded, poster first. Bigger screens show them all at once.
+	// Every picture that loaded, poster first.
 	$: gallery = [poster, ...stills].filter((src): src is string => Boolean(src));
-	$: hasMedia = wide
-		? hasTrailer || gallery.length > 0
-		: (hasTrailer && media === 'trailer') || Boolean(still);
 
-	// Phones pick one picture at a time from a film strip; wider screens lay them all out.
+	// Phones: the top of the ticket is a swipe area of pictures, and "Play trailer" turns it
+	// into the player. Wider screens lay the pictures out under the trailer.
 	let wide = false;
 	onMount(() => {
 		const query = window.matchMedia('(min-width: 640px)');
@@ -76,7 +79,22 @@
 		query.addEventListener('change', update);
 		return () => query.removeEventListener('change', update);
 	});
-	$: mediaCount = stills.length + (hasTrailer ? 1 : 0);
+
+	let playing = false;
+	let slide = 0;
+	let slider: HTMLDivElement | undefined;
+	const resetForMovie = (_item: MovieItem) => {
+		playing = false;
+		slide = 0;
+		slider?.scrollTo({ left: 0 });
+	};
+	$: resetForMovie(movie);
+	const onSlide = () => {
+		if (slider) slide = Math.round(slider.scrollLeft / (slider.clientWidth || 1));
+	};
+
+	$: titleOnPicture = !wide && !playing && gallery.length > 0;
+	$: hasMedia = wide ? hasTrailer || gallery.length > 0 : playing || gallery.length > 0;
 	$: daysToStreaming = daysBetween(movie.release_date, movie.ott_release_date);
 	$: credits = [
 		{ label: 'Directed by', value: movie.director },
@@ -227,7 +245,11 @@
 					aria-labelledby="pass-title"
 				>
 					<!-- top: trailer or image, title, rating -->
-					<div class="rounded-t-pass bg-paper p-2.5 sm:p-3.5">
+					<div
+						class="rounded-t-pass bg-paper sm:p-3.5 {!wide && hasMedia
+							? 'overflow-hidden'
+							: 'p-2.5'}"
+					>
 						<button
 							type="button"
 							aria-label="Close"
@@ -281,76 +303,103 @@
 									{/each}
 								</div>
 							{/if}
-						{:else}
-							{#if hasTrailer && media === 'trailer'}
-								<TrailerPlayer trailerUrl={movie.trailer_url} title={movie.title} />
-							{:else if still}
-								{#key still}
-									<img
-										src={still}
-										alt="{movie.title} still"
-										class="fade-in aspect-video w-full rounded-xl bg-on-paper object-cover sm:aspect-[2.2/1]"
-									/>
-								{/key}
-							{/if}
-
-							<!-- film strip: the trailer and each still, picked into the frame above -->
-							{#if mediaCount > 1}
-								<div
-									class="no-scrollbar mt-1.5 flex gap-2 overflow-x-auto p-1 sm:mt-2"
-									role="group"
-									aria-label="Trailer and stills"
+						{:else if playing}
+							<!-- the picture area turns into the player -->
+							<div class="relative bg-on-paper pb-3 pt-16">
+								<button
+									type="button"
+									class="absolute left-4 top-4 flex h-9 items-center gap-1.5 rounded-full bg-paper/15 px-3 text-small font-semibold text-paper hover:bg-paper/25"
+									onclick={() => (playing = false)}
 								>
-									{#if hasTrailer}
-										<button
-											type="button"
-											class="frame"
-											aria-pressed={media === 'trailer'}
-											onclick={() => (media = 'trailer')}
+									<svg
+										class="h-3 w-3"
+										viewBox="0 0 16 16"
+										fill="none"
+										stroke="currentColor"
+										stroke-width="2"><path d="M4 4l8 8M12 4l-8 8" stroke-linecap="round" /></svg
+									>
+									Close trailer
+								</button>
+								<TrailerPlayer
+									trailerUrl={movie.trailer_url}
+									title={movie.title}
+									autostart
+									onended={() => (playing = false)}
+								/>
+							</div>
+						{:else if gallery.length}
+							<!-- swipe through the poster and stills; the title sits on every picture -->
+							<div class="relative h-[22rem]">
+								<div
+									bind:this={slider}
+									onscroll={onSlide}
+									class="no-scrollbar flex h-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain"
+								>
+									{#each gallery as src (src)}
+										<div
+											class="relative h-full w-full shrink-0 snap-center overflow-hidden bg-on-paper"
 										>
-											<img
-												src="https://i.ytimg.com/vi/{getYouTubeId(movie.trailer_url)}/mqdefault.jpg"
-												alt=""
-											/>
-											<span class="frame-label">▶ Trailer</span>
-										</button>
-									{/if}
-									{#each stills as src, index (src)}
-										<button
-											type="button"
-											class="frame"
-											aria-pressed={media === index}
-											aria-label="Still {index + 1}"
-											onclick={() => (media = index)}
-										>
-											<img {src} alt="" />
-											<span class="frame-label">Still {String(index + 1).padStart(2, '0')}</span>
-										</button>
+											{#if fillsFrame(src)}
+												<img
+													{src}
+													alt="{movie.title} {src === poster ? 'poster' : 'picture'}"
+													class="fade-in h-full w-full object-cover object-[50%_20%]"
+												/>
+											{:else}
+												<img
+													{src}
+													alt=""
+													aria-hidden="true"
+													class="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-2xl"
+												/>
+												<img
+													{src}
+													alt="{movie.title} picture"
+													class="fade-in relative h-full w-full object-contain pb-20"
+												/>
+											{/if}
+										</div>
 									{/each}
 								</div>
-							{/if}
+								<div
+									class="pointer-events-none absolute inset-x-0 -bottom-px top-0 bg-gradient-to-b from-transparent from-40% via-paper/80 via-70% to-paper"
+								></div>
+								<div class="pointer-events-none absolute inset-x-5 bottom-2">
+									<p class="ticket-label text-on-paper/70">Admit one{ott ? ` · ${ott}` : ''}</p>
+									<h2 id="pass-title" class="mt-1.5 font-display text-display font-extrabold">
+										{movie.title}
+									</h2>
+									{#if gallery.length > 1}
+										<div class="mt-3 flex justify-center gap-1.5" aria-hidden="true">
+											{#each gallery as src, index (src)}
+												<span
+													class="h-1.5 rounded-full bg-on-paper transition-all duration-300 {index ===
+													slide
+														? 'w-[18px]'
+														: 'w-1.5 opacity-40'}"
+												></span>
+											{/each}
+										</div>
+									{/if}
+								</div>
+							</div>
 						{/if}
 
 						<div
-							class="flex items-end justify-between gap-5 px-2.5 pb-5 sm:px-4 sm:pb-6 {hasMedia
-								? 'pt-5 sm:pt-6'
-								: 'pt-14 sm:pt-8'}"
+							class="flex items-end justify-between gap-5 pb-5 sm:px-4 sm:pb-6 {!wide && hasMedia
+								? 'px-5'
+								: 'px-2.5'} {titleOnPicture ? 'pt-3' : hasMedia ? 'pt-5 sm:pt-6' : 'pt-14 sm:pt-8'}"
 						>
-							{#if poster && !wide}
-								<img
-									src={poster}
-									alt="{movie.title} poster"
-									class="poster fade-in w-[4.5rem] shrink-0 self-start rounded-md object-cover sm:w-28"
-								/>
-							{/if}
 							<div class="mr-auto min-w-0">
-								<p class="ticket-label text-paper-muted">
-									Admit one{ott ? ` · ${ott}` : ''}{position ? ` · ${position}` : ''}
-								</p>
-								<h2 id="pass-title" class="mt-2.5 font-display text-display font-extrabold">
-									{movie.title}
-								</h2>
-								<p class="mt-3 text-small text-on-paper/60">
+								{#if !titleOnPicture}
+									<p class="ticket-label text-paper-muted">
+										Admit one{ott ? ` · ${ott}` : ''}{position ? ` · ${position}` : ''}
+									</p>
+									<h2 id="pass-title" class="mt-2.5 font-display text-display font-extrabold">
+										{movie.title}
+									</h2>
+								{/if}
+								<p class="text-small text-on-paper/60 {titleOnPicture ? '' : 'mt-3'}">
 									{[
 										year,
 										movie.content_rating && `Rated ${movie.content_rating}`,
@@ -365,6 +414,22 @@
 											<span class="stamp">{tag}</span>
 										{/each}
 									</div>
+								{/if}
+								{#if hasTrailer && !wide && !playing}
+									<button
+										type="button"
+										class="mt-4 inline-flex items-center gap-2 rounded-full bg-on-paper py-2 pl-2 pr-4 text-small font-semibold text-paper transition-transform active:scale-95"
+										onclick={() => (playing = true)}
+									>
+										<span
+											class="flex h-6 w-6 items-center justify-center rounded-full bg-paper text-on-paper"
+										>
+											<svg class="ml-0.5 h-2.5 w-2.5" viewBox="0 0 24 24" fill="currentColor"
+												><path d="M8 5v14l11-7z" /></svg
+											>
+										</span>
+										Play trailer
+									</button>
 								{/if}
 							</div>
 							{#if movie.rating}
@@ -473,62 +538,6 @@
 </div>
 
 <style>
-	/* a film-strip frame: dark, sprocket-edged, the picked one on full opacity with a solid edge */
-	.frame {
-		position: relative;
-		flex: none;
-		width: 7.5rem;
-		aspect-ratio: 16 / 9;
-		overflow: hidden;
-		border-radius: 0.5rem;
-		background: rgb(var(--color-on-paper));
-		outline: 2px solid transparent;
-		outline-offset: 2px;
-		opacity: 0.55;
-		transition:
-			opacity 200ms ease,
-			outline-color 200ms ease;
-	}
-	.frame:hover,
-	.frame[aria-pressed='true'] {
-		opacity: 1;
-	}
-	.frame[aria-pressed='true'] {
-		outline-color: rgb(var(--color-on-paper));
-	}
-	.frame img {
-		height: 100%;
-		width: 100%;
-		object-fit: cover;
-	}
-	.frame-label {
-		position: absolute;
-		inset: auto 0 0 0;
-		padding: 0.75rem 0.4rem 0.25rem;
-		background: linear-gradient(transparent, rgb(0 0 0 / 0.75));
-		color: white;
-		font-family: var(--font-mono);
-		font-size: 0.5625rem;
-		font-weight: 600;
-		letter-spacing: 0.1em;
-		text-align: left;
-		text-transform: uppercase;
-	}
-	@media (min-width: 640px) {
-		.frame {
-			width: 9.5rem;
-		}
-	}
-	/* the poster sits on the pass like a photo clipped to a ticket */
-	.poster {
-		aspect-ratio: 2 / 3;
-		transform: rotate(-2deg);
-		box-shadow:
-			0 0 0 3px rgb(var(--color-paper)),
-			0 0 0 4px rgb(var(--color-paper-line)),
-			0 12px 24px -10px rgb(0 0 0 / 0.5);
-	}
-
 	/* the reel: four copies of the pictures slide left by half, so the loop never shows a seam */
 	.reel-track {
 		animation: reel 40s linear infinite;

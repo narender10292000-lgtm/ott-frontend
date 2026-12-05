@@ -48,10 +48,22 @@
 </script>
 
 <script lang="ts">
-	import { onDestroy, tick } from 'svelte';
+	import { onDestroy, onMount, tick } from 'svelte';
 	import { getYouTubeId } from '$lib';
 
-	let { trailerUrl, title }: { trailerUrl: string | null; title: string } = $props();
+	let {
+		trailerUrl,
+		title,
+		autostart = false,
+		onended
+	}: {
+		trailerUrl: string | null;
+		title: string;
+		/** Start playing as soon as the player appears, instead of waiting for a click. */
+		autostart?: boolean;
+		/** Called when the trailer finishes. */
+		onended?: () => void;
+	} = $props();
 
 	const videoId = $derived(getYouTubeId(trailerUrl));
 	const thumbnail = $derived(`https://img.youtube.com/vi/${videoId}/hqdefault.jpg`);
@@ -125,8 +137,10 @@
 			},
 			events: {
 				onStateChange: ({ data }) => {
-					if (data === PLAYER_ENDED) resetPlayer();
-					else if (data === PLAYER_PAUSED) isPaused = true;
+					if (data === PLAYER_ENDED) {
+						resetPlayer();
+						onended?.();
+					} else if (data === PLAYER_PAUSED) isPaused = true;
 					else if (data === PLAYER_PLAYING) {
 						if (isLoading) waitForTrailerToPlay();
 						isPaused = false;
@@ -158,6 +172,9 @@
 		else playerFrame?.requestFullscreen();
 	};
 
+	onMount(() => {
+		if (autostart) startTrailer();
+	});
 	onDestroy(resetPlayer);
 </script>
 

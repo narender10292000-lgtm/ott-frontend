@@ -10,6 +10,20 @@
 
 	$: number = String(index + 1).padStart(3, '0');
 	$: year = getYear(movie.release_date);
+
+	// The poster fills the stub once it has loaded; until then (or if the link is broken)
+	// the stub shows the rating as before.
+	let poster: string | null = null;
+	const loadPoster = (src: string | undefined) => {
+		poster = null;
+		if (!src || typeof window === 'undefined') return; // images only load in the browser
+		const probe = new Image();
+		probe.onload = () => {
+			if (movie.images?.poster === src) poster = src;
+		};
+		probe.src = src;
+	};
+	$: loadPoster(movie.images?.poster);
 </script>
 
 <article
@@ -18,14 +32,26 @@
 	class:is-lit={isActive}
 >
 	<div class="ticket-stub w-24 p-4 group-lit:border-paper-line sm:w-32 sm:p-5">
-		<span class="ticket-label opacity-60">Rating</span>
-		<span
-			class="font-display text-[2.5rem] font-extrabold leading-none tracking-[-0.05em] sm:text-[3.5rem]"
-			>{movie.rating ?? '–'}</span
-		>
-		<span class="ticket-label opacity-60">
-			{movie.content_rating ? `Rated ${movie.content_rating}` : 'Unrated'}
-		</span>
+		{#if poster}
+			<div class="absolute inset-0 overflow-hidden rounded-l-ticket">
+				<img src={poster} alt="" class="poster-in h-full w-full object-cover" />
+				{#if movie.rating}
+					<span
+						class="absolute bottom-2 left-2 rounded-md bg-on-paper/80 px-1.5 py-0.5 font-display text-[0.9375rem] font-extrabold text-paper backdrop-blur"
+						>★ {movie.rating}</span
+					>
+				{/if}
+			</div>
+		{:else}
+			<span class="ticket-label opacity-60">Rating</span>
+			<span
+				class="font-display text-[2.5rem] font-extrabold leading-none tracking-[-0.05em] sm:text-[3.5rem]"
+				>{movie.rating ?? '–'}</span
+			>
+			<span class="ticket-label opacity-60">
+				{movie.content_rating ? `Rated ${movie.content_rating}` : 'Unrated'}
+			</span>
+		{/if}
 	</div>
 
 	<div class="flex min-w-0 flex-1 flex-col p-4 sm:p-5">
@@ -84,3 +110,14 @@
 		</dl>
 	</div>
 </article>
+
+<style>
+	.poster-in {
+		animation: poster-in 400ms var(--ease-out);
+	}
+	@keyframes poster-in {
+		from {
+			opacity: 0;
+		}
+	}
+</style>
