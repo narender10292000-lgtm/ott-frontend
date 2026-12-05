@@ -461,11 +461,19 @@
 								<p class="ticket-label text-paper-muted">
 									To<span class="hidden sm:inline"> · Streaming</span>
 								</p>
-								<p
-									class="mt-1.5 font-display text-[2rem] font-extrabold leading-none tracking-[-0.04em] sm:text-[2.75rem]"
-								>
-									{getPlatformCode(ott)}
-								</p>
+								{#if ott}
+									<PlatformLogo
+										name={ott}
+										{logoUrl}
+										class="ml-auto mt-1.5 h-10 w-10 shadow-[0_6px_16px_-6px_rgb(0_0_0/0.5)]"
+									/>
+								{:else}
+									<p
+										class="mt-1.5 font-display text-[2rem] font-extrabold leading-none tracking-[-0.04em]"
+									>
+										{getPlatformCode(ott)}
+									</p>
+								{/if}
 								<p class="mt-1.5 text-small font-semibold">
 									{formatDate(movie.ott_release_date) || '–'}
 								</p>
@@ -557,7 +565,7 @@
 
 							<!-- the stub: rating, the trip from theatres to streaming, the barcode -->
 							<div
-								class="relative flex w-[15rem] shrink-0 flex-col border-l-2 border-dashed border-paper-line px-7 pb-7 pt-5"
+								class="relative flex w-[15rem] shrink-0 flex-col border-l-2 border-dashed border-paper-line pb-7 pl-7 pr-14 pt-5"
 							>
 								<!-- half-circle punches where the tear line meets the ticket's edge -->
 								{#if !hasMedia}
@@ -594,18 +602,31 @@
 										</p>
 									{/if}
 									<p class="ticket-label text-paper-muted">To · Streaming</p>
-									<p
-										class="mt-1 flex items-center gap-2 font-display text-[1.75rem] font-extrabold leading-none tracking-[-0.04em]"
-									>
-										{getPlatformCode(ott)}
-										{#if ott}<PlatformLogo name={ott} {logoUrl} class="h-6 w-6" />{/if}
-									</p>
+									{#if ott}
+										<PlatformLogo
+											name={ott}
+											{logoUrl}
+											class="mt-1.5 h-11 w-11 shadow-[0_6px_16px_-6px_rgb(0_0_0/0.5)]"
+										/>
+									{:else}
+										<p
+											class="mt-1 font-display text-[1.75rem] font-extrabold leading-none tracking-[-0.04em]"
+										>
+											{getPlatformCode(ott)}
+										</p>
+									{/if}
 									<p class="mt-1 text-small font-semibold">
 										{formatDate(movie.ott_release_date) || '–'}
 									</p>
 								</div>
-								<div class="mt-auto pt-6">
-									<Barcode seed={movie.id} bars={30} height={44} />
+								<!-- the barcode runs down the outer edge of the stub, like a real ticket -->
+								<div
+									class="absolute inset-y-6 right-4 flex flex-col items-center justify-center gap-3"
+								>
+									<Barcode seed={movie.id} bars={44} height={22} vertical />
+									<span class="ticket-label text-paper-muted [writing-mode:vertical-rl]"
+										>{movie.id.slice(0, 8)}</span
+									>
 								</div>
 							</div>
 						</div>

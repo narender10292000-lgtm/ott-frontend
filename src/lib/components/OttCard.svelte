@@ -38,12 +38,12 @@
 	aria-label="Browse movies on {platform.name}"
 >
 	<div
-		class="ticket-stub stub w-[5.5rem] items-center py-4 transition-transform duration-300 ease-out group-lit:border-paper-line sm:w-28"
+		class="ticket-stub stub w-[6.5rem] items-center py-4 transition-transform duration-300 ease-out group-lit:border-paper-line sm:w-32"
 	>
 		<PlatformLogo
 			name={platform.name}
 			logoUrl={platform.logo_url}
-			class="h-12 w-12 sm:h-14 sm:w-14"
+			class="h-[3.75rem] w-[3.75rem] sm:h-[4.5rem] sm:w-[4.5rem]"
 		/>
 		<span class="ticket-label text-ink-faint group-lit:text-paper-muted">Scr {screen}</span>
 	</div>
@@ -52,7 +52,7 @@
 		<p class="ticket-label truncate text-ink-faint group-lit:text-paper-muted">
 			Admit one · streaming
 		</p>
-		<h3 class="mt-2 truncate font-display text-title font-extrabold">{platform.name}</h3>
+		<h3 class="mt-2 line-clamp-2 font-display text-title font-extrabold">{platform.name}</h3>
 		{#if platform.tags?.length}
 			<div class="mt-3 flex flex-wrap gap-1.5">
 				{#each platform.tags as tag (tag.id)}
