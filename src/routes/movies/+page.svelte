@@ -147,12 +147,7 @@
 				style="--d: {Math.min(index, 10) * 60}ms"
 				onclick={() => openMovieDetails(movie)}
 			>
-				<MovieCard
-					{movie}
-					{index}
-					ott={platformName}
-					isActive={selectedMovie?.id === movie.id && isDetailsOpen}
-				/>
+				<MovieCard {movie} {index} isActive={selectedMovie?.id === movie.id && isDetailsOpen} />
 			</button>
 		{:else}
 			<div class="col-span-full flex flex-col items-center py-20 text-center">

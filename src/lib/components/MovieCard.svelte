@@ -5,7 +5,6 @@
 	// A movie as a ticket: the stub carries the rating, the main part the essentials.
 	export let movie: Movie;
 	export let index = 0;
-	export let ott: string | null = null;
 	export let isActive = false;
 
 	$: number = String(index + 1).padStart(3, '0');
@@ -33,8 +32,8 @@
 >
 	<div
 		class="ticket-stub p-4 group-lit:border-paper-line sm:p-5 {poster
-			? 'w-32 sm:w-[9.5rem]'
-			: 'w-24 sm:w-32'}"
+			? 'w-32'
+			: 'w-24'} sm:w-[9.5rem]"
 	>
 		{#if poster}
 			<div class="absolute inset-0 overflow-hidden rounded-l-ticket">
@@ -76,6 +75,9 @@
 				>
 					{movie.title}
 				</h3>
+				{#if movie.languages?.length}
+					<p class="mt-1.5 truncate text-small opacity-60">{movie.languages.join(' · ')}</p>
+				{/if}
 			</div>
 			{#if movie.trailer_url}
 				<span
@@ -101,24 +103,21 @@
 			</div>
 		{/if}
 
-		<dl class="mt-auto grid grid-cols-2 gap-x-4 gap-y-3 pt-4">
+		<!-- the facts, in one row: when it streams, who made it, who is in it -->
+		<dl class="mt-auto grid grid-cols-2 gap-x-4 gap-y-3 pt-4 sm:grid-cols-3">
 			<div class="min-w-0">
-				<dt class="ticket-label opacity-60">{ott ? `On ${ott}` : 'Streaming'}</dt>
-				<dd class="mt-0.5 text-small font-semibold">
+				<dt class="ticket-label opacity-60">Streaming</dt>
+				<dd class="mt-0.5 line-clamp-2 text-small font-semibold">
 					{formatDate(movie.ott_release_date)}
 				</dd>
 			</div>
 			<div class="min-w-0">
-				<dt class="ticket-label opacity-60">Language</dt>
-				<dd class="mt-0.5 text-small font-semibold">{movie.languages?.join(', ')}</dd>
-			</div>
-			<div class="hidden min-w-0 sm:block">
 				<dt class="ticket-label opacity-60">Director</dt>
-				<dd class="mt-0.5 text-small font-semibold">{movie.director}</dd>
+				<dd class="mt-0.5 line-clamp-2 text-small font-semibold">{movie.director}</dd>
 			</div>
 			<div class="hidden min-w-0 sm:block">
 				<dt class="ticket-label opacity-60">Starring</dt>
-				<dd class="mt-0.5 text-small font-semibold">{movie.cast?.actor ?? '–'}</dd>
+				<dd class="mt-0.5 line-clamp-2 text-small font-semibold">{movie.cast?.actor ?? '–'}</dd>
 			</div>
 		</dl>
 	</div>
