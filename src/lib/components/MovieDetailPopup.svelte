@@ -70,7 +70,7 @@
 	$: gallery = [poster, ...stills].filter((src): src is string => Boolean(src));
 
 	// Phones: the top of the ticket is a swipe area of pictures, and "Play trailer" turns it
-	// into the player. Wider screens lay the pictures out under the trailer.
+	// into the player. Wider screens show every picture side by side.
 	let wide = false;
 	onMount(() => {
 		const query = window.matchMedia('(min-width: 640px)');
@@ -94,7 +94,7 @@
 	};
 
 	$: titleOnPicture = !wide && !playing && gallery.length > 0;
-	$: hasMedia = wide ? hasTrailer || gallery.length > 0 : playing || gallery.length > 0;
+	$: hasMedia = playing || gallery.length > 0;
 	$: daysToStreaming = daysBetween(movie.release_date, movie.ott_release_date);
 	$: credits = [
 		{ label: 'Directed by', value: movie.director },
@@ -185,8 +185,10 @@
 	const focusOnMount = (node: HTMLElement) => node.focus({ preventScroll: true });
 
 	const onKeydown = (event: KeyboardEvent) => {
-		if (event.key === 'Escape') onclose();
-		else if (event.key === 'ArrowLeft') goPrev();
+		if (event.key === 'Escape') {
+			if (playing) playing = false;
+			else onclose();
+		} else if (event.key === 'ArrowLeft') goPrev();
 		else if (event.key === 'ArrowRight') goNext();
 	};
 </script>
@@ -252,10 +254,10 @@
 					>
 						<button
 							type="button"
-							aria-label="Close"
+							aria-label={playing ? 'Close trailer' : 'Close'}
 							class="absolute right-4 top-4 z-40 flex h-9 items-center gap-1.5 rounded-full bg-on-paper/80 px-3 text-small font-semibold text-paper backdrop-blur hover:bg-on-paper sm:right-6 sm:top-6"
 							use:focusOnMount
-							onclick={onclose}
+							onclick={() => (playing ? (playing = false) : onclose())}
 						>
 							<svg
 								class="h-3.5 w-3.5"
@@ -266,60 +268,14 @@
 							>
 								<path d="M4 4l8 8M12 4l-8 8" stroke-linecap="round" />
 							</svg>
-							<span class="hidden sm:inline">Close</span>
+							<span class="{playing ? '' : 'hidden'} sm:inline"
+								>{playing ? 'Close trailer' : 'Close'}</span
+							>
 						</button>
 
-						{#if wide}
-							{#if hasTrailer}
-								<TrailerPlayer trailerUrl={movie.trailer_url} title={movie.title} />
-							{/if}
-							{#if gallery.length && hasTrailer}
-								<!-- under a trailer: the pictures roll past like a reel, pausing on hover -->
-								<div class="reel mt-2.5 overflow-hidden rounded-xl" aria-label="Poster and stills">
-									<div class="reel-track flex w-max gap-2.5">
-										{#each [...gallery, ...gallery, ...gallery, ...gallery] as src, index (index)}
-											<img
-												{src}
-												alt={index < gallery.length ? `${movie.title} picture ${index + 1}` : ''}
-												aria-hidden={index >= gallery.length}
-												class="h-32 rounded-lg object-cover {src === poster
-													? 'aspect-[2/3]'
-													: 'aspect-video'}"
-											/>
-										{/each}
-									</div>
-								</div>
-							{:else if gallery.length}
-								<!-- no trailer: every picture at once, poster first -->
-								<div class="flex h-[17rem] gap-2.5">
-									{#each gallery as src (src)}
-										<img
-											{src}
-											alt="{movie.title} {src === poster ? 'poster' : 'still'}"
-											class="fade-in h-full rounded-xl object-cover {src === poster
-												? 'aspect-[2/3] shrink-0'
-												: 'min-w-0 flex-1'}"
-										/>
-									{/each}
-								</div>
-							{/if}
-						{:else if playing}
-							<!-- the picture area turns into the player -->
-							<div class="relative bg-on-paper pb-3 pt-16">
-								<button
-									type="button"
-									class="absolute left-4 top-4 flex h-9 items-center gap-1.5 rounded-full bg-paper/15 px-3 text-small font-semibold text-paper hover:bg-paper/25"
-									onclick={() => (playing = false)}
-								>
-									<svg
-										class="h-3 w-3"
-										viewBox="0 0 16 16"
-										fill="none"
-										stroke="currentColor"
-										stroke-width="2"><path d="M4 4l8 8M12 4l-8 8" stroke-linecap="round" /></svg
-									>
-									Close trailer
-								</button>
+						{#if playing}
+							<!-- the picture area turns into the player; the ✕ above closes it -->
+							<div class="relative bg-on-paper pb-3 pt-16 sm:rounded-xl sm:p-3 sm:pt-16">
 								<TrailerPlayer
 									trailerUrl={movie.trailer_url}
 									title={movie.title}
@@ -327,8 +283,21 @@
 									onended={() => (playing = false)}
 								/>
 							</div>
+						{:else if wide && gallery.length}
+							<!-- bigger screens: every picture side by side at one height, each in its own shape,
+							     so nothing is cropped whatever its size -->
+							<div class="flex max-h-[24rem] gap-2.5">
+								{#each gallery as src (src)}
+									<img
+										{src}
+										alt="{movie.title} {src === poster ? 'poster' : 'picture'}"
+										class="fade-in min-w-0 rounded-xl bg-on-paper object-cover"
+										style="flex: {ratios[src] ?? 1} 1 0%; aspect-ratio: {ratios[src] ?? 1}"
+									/>
+								{/each}
+							</div>
 						{:else if gallery.length}
-							<!-- swipe through the poster and stills; the title sits on every picture -->
+							<!-- phones: swipe through the poster and stills; the title sits on every picture -->
 							<div class="relative h-[22rem]">
 								<div
 									bind:this={slider}
@@ -415,7 +384,7 @@
 										{/each}
 									</div>
 								{/if}
-								{#if hasTrailer && !wide && !playing}
+								{#if hasTrailer && !playing}
 									<button
 										type="button"
 										class="mt-4 inline-flex items-center gap-2 rounded-full bg-on-paper py-2 pl-2 pr-4 text-small font-semibold text-paper transition-transform active:scale-95"
@@ -538,19 +507,6 @@
 </div>
 
 <style>
-	/* the reel: four copies of the pictures slide left by half, so the loop never shows a seam */
-	.reel-track {
-		animation: reel 40s linear infinite;
-	}
-	.reel:hover .reel-track {
-		animation-play-state: paused;
-	}
-	@keyframes reel {
-		to {
-			transform: translateX(-50%);
-		}
-	}
-
 	.fade-in {
 		animation: fade-in 400ms var(--ease-out);
 	}
