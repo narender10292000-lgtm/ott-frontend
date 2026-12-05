@@ -7,8 +7,8 @@
 	export let data: PageData;
 	let platforms: platform[] = data.platformsList ?? [];
 
-	// Three tickets fanned out in the hero, the front one on paper.
-	$: fan = platforms.slice(0, 3);
+	// Three tickets fanned out in the hero. The first platform (Netflix) is the front one, on paper.
+	$: fan = platforms.slice(0, 3).reverse();
 
 	onMount(() => {
 		if (data.loadError) {
