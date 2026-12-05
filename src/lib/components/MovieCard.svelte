@@ -31,7 +31,11 @@
 	class="ticket group h-full min-h-[13rem] transition duration-500 ease-out lit:-translate-y-1.5 lit:rotate-[0.8deg] lit:bg-paper lit:text-on-paper lit:shadow-lift"
 	class:is-lit={isActive}
 >
-	<div class="ticket-stub w-24 p-4 group-lit:border-paper-line sm:w-32 sm:p-5">
+	<div
+		class="ticket-stub p-4 group-lit:border-paper-line sm:p-5 {poster
+			? 'w-32 sm:w-[9.5rem]'
+			: 'w-24 sm:w-32'}"
+	>
 		{#if poster}
 			<div class="absolute inset-0 overflow-hidden rounded-l-ticket">
 				<img src={poster} alt="" class="poster-in h-full w-full object-cover" />
