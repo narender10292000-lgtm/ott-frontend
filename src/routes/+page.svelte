@@ -46,7 +46,12 @@
 						class="fan absolute w-[17.5rem] sm:w-[24rem] lg:w-[25rem]"
 						style="--i: {index}; --r: {[-9, -3, 4][index]}deg; --d: {index * 120}ms"
 					>
-						<OttCard platform={item} {index} featured={index === fan.length - 1} still />
+						<OttCard
+							platform={item}
+							index={fan.length - 1 - index}
+							featured={index === fan.length - 1}
+							still
+						/>
 					</div>
 				{/each}
 			</div>
