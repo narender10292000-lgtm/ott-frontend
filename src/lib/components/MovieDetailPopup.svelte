@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { cubicIn, cubicOut, quintOut } from 'svelte/easing';
 	import TrailerPlayer from './TrailerPlayer.svelte';
 	import Barcode from './Barcode.svelte';
@@ -60,7 +61,21 @@
 	$: loadImages(movie);
 	$: media = getYouTubeId(movie.trailer_url) ? 'trailer' : 0; // reset on every movie
 	$: still = typeof media === 'number' ? stills[media] : undefined;
-	$: hasMedia = (hasTrailer && media === 'trailer') || Boolean(still);
+	// Every image that loaded, poster first. Bigger screens show them all at once.
+	$: gallery = [poster, ...stills].filter((src): src is string => Boolean(src));
+	$: hasMedia = wide
+		? hasTrailer || gallery.length > 0
+		: (hasTrailer && media === 'trailer') || Boolean(still);
+
+	// Phones pick one picture at a time from a film strip; wider screens lay them all out.
+	let wide = false;
+	onMount(() => {
+		const query = window.matchMedia('(min-width: 640px)');
+		wide = query.matches;
+		const update = (event: MediaQueryListEvent) => (wide = event.matches);
+		query.addEventListener('change', update);
+		return () => query.removeEventListener('change', update);
+	});
 	$: mediaCount = stills.length + (hasTrailer ? 1 : 0);
 	$: daysToStreaming = daysBetween(movie.release_date, movie.ott_release_date);
 	$: credits = [
@@ -232,52 +247,88 @@
 							<span class="hidden sm:inline">Close</span>
 						</button>
 
-						{#if hasTrailer && media === 'trailer'}
-							<TrailerPlayer trailerUrl={movie.trailer_url} title={movie.title} />
-						{:else if still}
-							{#key still}
-								<img
-									src={still}
-									alt="{movie.title} still"
-									class="fade-in aspect-video w-full rounded-xl bg-on-paper object-cover sm:aspect-[2.2/1]"
-								/>
-							{/key}
-						{/if}
-
-						<!-- film strip: the trailer and each still, picked into the frame above -->
-						{#if mediaCount > 1}
-							<div
-								class="no-scrollbar mt-1.5 flex gap-2 overflow-x-auto p-1 sm:mt-2"
-								role="group"
-								aria-label="Trailer and stills"
-							>
-								{#if hasTrailer}
-									<button
-										type="button"
-										class="frame"
-										aria-pressed={media === 'trailer'}
-										onclick={() => (media = 'trailer')}
-									>
+						{#if wide}
+							{#if hasTrailer}
+								<TrailerPlayer trailerUrl={movie.trailer_url} title={movie.title} />
+							{/if}
+							{#if gallery.length && hasTrailer}
+								<!-- under a trailer: the pictures roll past like a reel, pausing on hover -->
+								<div class="reel mt-2.5 overflow-hidden rounded-xl" aria-label="Poster and stills">
+									<div class="reel-track flex w-max gap-2.5">
+										{#each [...gallery, ...gallery, ...gallery, ...gallery] as src, index (index)}
+											<img
+												{src}
+												alt={index < gallery.length ? `${movie.title} picture ${index + 1}` : ''}
+												aria-hidden={index >= gallery.length}
+												class="h-32 rounded-lg object-cover {src === poster
+													? 'aspect-[2/3]'
+													: 'aspect-video'}"
+											/>
+										{/each}
+									</div>
+								</div>
+							{:else if gallery.length}
+								<!-- no trailer: every picture at once, poster first -->
+								<div class="flex h-[17rem] gap-2.5">
+									{#each gallery as src (src)}
 										<img
-											src="https://i.ytimg.com/vi/{getYouTubeId(movie.trailer_url)}/mqdefault.jpg"
-											alt=""
+											{src}
+											alt="{movie.title} {src === poster ? 'poster' : 'still'}"
+											class="fade-in h-full rounded-xl object-cover {src === poster
+												? 'aspect-[2/3] shrink-0'
+												: 'min-w-0 flex-1'}"
 										/>
-										<span class="frame-label">▶ Trailer</span>
-									</button>
-								{/if}
-								{#each stills as src, index (src)}
-									<button
-										type="button"
-										class="frame"
-										aria-pressed={media === index}
-										aria-label="Still {index + 1}"
-										onclick={() => (media = index)}
-									>
-										<img {src} alt="" />
-										<span class="frame-label">Still {String(index + 1).padStart(2, '0')}</span>
-									</button>
-								{/each}
-							</div>
+									{/each}
+								</div>
+							{/if}
+						{:else}
+							{#if hasTrailer && media === 'trailer'}
+								<TrailerPlayer trailerUrl={movie.trailer_url} title={movie.title} />
+							{:else if still}
+								{#key still}
+									<img
+										src={still}
+										alt="{movie.title} still"
+										class="fade-in aspect-video w-full rounded-xl bg-on-paper object-cover sm:aspect-[2.2/1]"
+									/>
+								{/key}
+							{/if}
+
+							<!-- film strip: the trailer and each still, picked into the frame above -->
+							{#if mediaCount > 1}
+								<div
+									class="no-scrollbar mt-1.5 flex gap-2 overflow-x-auto p-1 sm:mt-2"
+									role="group"
+									aria-label="Trailer and stills"
+								>
+									{#if hasTrailer}
+										<button
+											type="button"
+											class="frame"
+											aria-pressed={media === 'trailer'}
+											onclick={() => (media = 'trailer')}
+										>
+											<img
+												src="https://i.ytimg.com/vi/{getYouTubeId(movie.trailer_url)}/mqdefault.jpg"
+												alt=""
+											/>
+											<span class="frame-label">▶ Trailer</span>
+										</button>
+									{/if}
+									{#each stills as src, index (src)}
+										<button
+											type="button"
+											class="frame"
+											aria-pressed={media === index}
+											aria-label="Still {index + 1}"
+											onclick={() => (media = index)}
+										>
+											<img {src} alt="" />
+											<span class="frame-label">Still {String(index + 1).padStart(2, '0')}</span>
+										</button>
+									{/each}
+								</div>
+							{/if}
 						{/if}
 
 						<div
@@ -285,7 +336,7 @@
 								? 'pt-5 sm:pt-6'
 								: 'pt-14 sm:pt-8'}"
 						>
-							{#if poster}
+							{#if poster && !wide}
 								<img
 									src={poster}
 									alt="{movie.title} poster"
@@ -476,6 +527,19 @@
 			0 0 0 3px rgb(var(--color-paper)),
 			0 0 0 4px rgb(var(--color-paper-line)),
 			0 12px 24px -10px rgb(0 0 0 / 0.5);
+	}
+
+	/* the reel: four copies of the pictures slide left by half, so the loop never shows a seam */
+	.reel-track {
+		animation: reel 40s linear infinite;
+	}
+	.reel:hover .reel-track {
+		animation-play-state: paused;
+	}
+	@keyframes reel {
+		to {
+			transform: translateX(-50%);
+		}
 	}
 
 	.fade-in {
