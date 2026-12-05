@@ -39,12 +39,21 @@
 		{#if poster}
 			<div class="absolute inset-0 overflow-hidden rounded-l-ticket">
 				<img src={poster} alt="" class="poster-in h-full w-full object-cover" />
-				{#if movie.rating}
-					<span
-						class="absolute bottom-2 left-2 rounded-md bg-on-paper/80 px-1.5 py-0.5 font-display text-[0.9375rem] font-extrabold text-paper backdrop-blur"
-						>★ {movie.rating}</span
-					>
-				{/if}
+				<!-- rating and certificate stay on the ticket, printed over the poster -->
+				<div class="absolute inset-x-2 bottom-2 flex flex-wrap items-center gap-1">
+					{#if movie.rating}
+						<span
+							class="rounded-md bg-on-paper/80 px-1.5 py-0.5 font-display text-[0.9375rem] font-extrabold text-paper backdrop-blur"
+							>★ {movie.rating}</span
+						>
+					{/if}
+					{#if movie.content_rating}
+						<span
+							class="rounded-md bg-paper/90 px-1.5 py-0.5 font-mono text-[0.6875rem] font-bold uppercase text-on-paper"
+							>{movie.content_rating}</span
+						>
+					{/if}
+				</div>
 			</div>
 		{:else}
 			<span class="ticket-label opacity-60">Rating</span>
