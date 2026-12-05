@@ -179,10 +179,12 @@
 </script>
 
 {#if videoId}
-	<div class="overflow-hidden rounded-xl bg-black">
+	<!-- clip-path, not just overflow-hidden: some browsers let a playing iframe paint past a
+	     rounded overflow-hidden box, which shows YouTube's title bar above the frame -->
+	<div class="overflow-hidden rounded-xl bg-black [clip-path:inset(0_round_0.75rem)]">
 		<div
 			bind:this={playerFrame}
-			class="group/player relative aspect-video w-full overflow-hidden bg-black"
+			class="group/player relative isolate aspect-video w-full overflow-hidden bg-black [clip-path:inset(0)]"
 		>
 			{#if isStarted}
 				<!--

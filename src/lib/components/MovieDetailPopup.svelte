@@ -362,7 +362,7 @@
 									{/each}
 								</div>
 								<div
-									class="pointer-events-none absolute inset-x-0 -bottom-px top-0 bg-gradient-to-b from-transparent from-40% via-paper/80 via-70% to-paper"
+									class="pointer-events-none absolute inset-x-0 -bottom-px top-0 bg-gradient-to-b from-transparent from-[62%] via-paper/60 via-[82%] to-paper"
 								></div>
 								<div class="pointer-events-none absolute inset-x-5 bottom-2">
 									<p class="ticket-label text-on-paper/70">Admit one{ott ? ` · ${ott}` : ''}</p>
