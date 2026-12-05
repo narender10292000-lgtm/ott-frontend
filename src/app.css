@@ -120,9 +120,11 @@
 	.ticket-paper .ticket-stub {
 		@apply border-paper-line;
 	}
+	/* the punched holes sit above anything in the stub (like a poster), so they cut into it */
 	.ticket-stub::before,
 	.ticket-stub::after {
 		content: '';
+		z-index: 1;
 		@apply absolute -right-[11px] h-5 w-5 rounded-full bg-canvas;
 	}
 	.ticket-stub::before {
