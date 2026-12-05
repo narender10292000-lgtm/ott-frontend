@@ -485,12 +485,6 @@
 							class="grid gap-6 rounded-b-pass border-t border-paper-line/70 bg-paper px-5 pb-8 pt-5 sm:grid-cols-[1.15fr_1fr_auto] sm:gap-9 sm:px-8 sm:pb-8"
 						>
 							<div>
-								{#if ott}
-									<p class="mb-3 flex items-center gap-2 text-small font-semibold">
-										<PlatformLogo name={ott} {logoUrl} class="h-6 w-6" />
-										Streaming on {ott}
-									</p>
-								{/if}
 								<p class="text-body text-on-paper/75">{movie.description}</p>
 							</div>
 							{#if credits.length}
