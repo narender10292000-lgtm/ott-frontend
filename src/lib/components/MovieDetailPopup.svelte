@@ -248,9 +248,13 @@
 				>
 					<!-- top: trailer or image, title, rating -->
 					<div
-						class="rounded-t-pass bg-paper sm:p-3.5 {!wide && hasMedia
-							? 'overflow-hidden'
-							: 'p-2.5'}"
+						class="rounded-t-pass bg-paper {wide
+							? hasMedia
+								? 'p-3.5'
+								: ''
+							: hasMedia
+								? 'overflow-hidden'
+								: 'p-2.5'}"
 					>
 						<button
 							type="button"
@@ -498,7 +502,7 @@
 						</div>
 					{:else}
 						<!-- bigger screens: the details on the left, a stub on the right, split by a tear line -->
-						<div class="-mt-px flex rounded-b-pass bg-paper">
+						<div class="-mt-px flex rounded-b-pass bg-paper {hasMedia ? '' : 'rounded-t-pass'}">
 							<div class="min-w-0 flex-1 px-8 pb-8 pt-5">
 								<p class="ticket-label text-paper-muted">
 									Admit one{ott ? ` · ${ott}` : ''}{position ? ` · ${position}` : ''}
@@ -555,12 +559,15 @@
 							<div
 								class="relative flex w-[15rem] shrink-0 flex-col border-l-2 border-dashed border-paper-line px-7 pb-7 pt-5"
 							>
+								<!-- half-circle punches where the tear line meets the ticket's edge -->
+								{#if !hasMedia}
+									<span
+										class="absolute -left-[11px] top-0 h-2.5 w-5 rounded-b-full bg-canvas"
+										aria-hidden="true"
+									></span>
+								{/if}
 								<span
-									class="absolute -left-[11px] -top-[11px] h-5 w-5 rounded-full bg-canvas"
-									aria-hidden="true"
-								></span>
-								<span
-									class="absolute -bottom-[11px] -left-[11px] h-5 w-5 rounded-full bg-canvas"
+									class="absolute -left-[11px] bottom-0 h-2.5 w-5 rounded-t-full bg-canvas"
 									aria-hidden="true"
 								></span>
 								{#if movie.rating}
