@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { toast } from 'svelte-sonner';
-	import { getYear, getYouTubeId, type movie } from '$lib';
+	import { formatCertificate, getYear, getYouTubeId, type movie } from '$lib';
 	import type { MoviesMeta } from '$lib/api';
 	import { adminApi, errorMessage, type AdminPlatform } from '$lib/admin/api';
 	import Pager from '$lib/admin/Pager.svelte';
@@ -125,7 +125,9 @@
 						<div class="shrink-0 text-right">
 							<p class="font-display font-extrabold">{item.rating ?? '–'}</p>
 							<p class="text-xs a-muted">
-								{getYouTubeId(item.trailer_url) ? '▶ trailer' : item.content_rating}
+								{getYouTubeId(item.trailer_url)
+									? '▶ trailer'
+									: formatCertificate(item.content_rating)}
 							</p>
 						</div>
 					</a>
@@ -173,7 +175,7 @@
 							<td class="text-sm">{item.platforms?.map((p) => p.name).join(', ') || '–'}</td>
 							<td>
 								<span class="font-display font-extrabold">{item.rating ?? '–'}</span>
-								<span class="ml-1 text-xs a-muted">{item.content_rating ?? ''}</span>
+								<span class="ml-1 text-xs a-muted">{formatCertificate(item.content_rating)}</span>
 							</td>
 							<td class="text-sm"
 								>{#if getYouTubeId(item.trailer_url)}<span class="a-chip !py-0.5 !text-xs"

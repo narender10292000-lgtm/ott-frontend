@@ -134,3 +134,7 @@ export const orderPlatforms = <T extends { name: string }>(platforms: T[]): T[] 
 		.filter(({ rank }) => rank !== -1)
 		.sort((a, b) => a.rank - b.rank)
 		.map(({ platform }) => platform);
+
+// The certificate as people know it: "UA" is shown as "U/A". The data keeps U, UA or A.
+export const formatCertificate = (value: string | null | undefined): string =>
+	value === 'UA' ? 'U/A' : (value ?? '');

@@ -6,6 +6,7 @@
 	import PlatformLogo from './PlatformLogo.svelte';
 	import {
 		daysBetween,
+		formatCertificate,
 		formatDate,
 		getPlatformCode,
 		getYear,
@@ -386,7 +387,7 @@
 									<p class="text-small text-on-paper/60 {titleOnPicture ? '' : 'mt-3'}">
 										{[
 											year,
-											movie.content_rating && `Rated ${movie.content_rating}`,
+											movie.content_rating && `Rated ${formatCertificate(movie.content_rating)}`,
 											movie.languages?.join(', ')
 										]
 											.filter(Boolean)
@@ -521,7 +522,7 @@
 								<p class="mt-3 text-small text-on-paper/60">
 									{[
 										year,
-										movie.content_rating && `Rated ${movie.content_rating}`,
+										movie.content_rating && `Rated ${formatCertificate(movie.content_rating)}`,
 										movie.languages?.join(', ')
 									]
 										.filter(Boolean)

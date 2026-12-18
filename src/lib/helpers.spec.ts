@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
 	daysBetween,
+	formatCertificate,
 	formatDate,
 	getBarcode,
 	getPlatformCode,
@@ -72,5 +73,13 @@ describe('orderPlatforms', () => {
 			'SonyLIV',
 			'Zee5'
 		]);
+	});
+});
+
+describe('formatCertificate', () => {
+	it('shows UA as U/A and leaves U and A alone', () => {
+		expect(formatCertificate('UA')).toBe('U/A');
+		expect(formatCertificate('U')).toBe('U');
+		expect(formatCertificate(null)).toBe('');
 	});
 });

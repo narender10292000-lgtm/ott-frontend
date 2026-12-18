@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { formatDate, getYear, type movie as Movie } from '$lib';
+	import { formatCertificate, formatDate, getYear, type movie as Movie } from '$lib';
 	import { spotlight } from '$lib/actions/spotlight';
 
 	// A movie as a ticket: the stub carries the rating, the main part the essentials.
@@ -49,7 +49,7 @@
 					{#if movie.content_rating}
 						<span
 							class="rounded-md bg-paper/90 px-1.5 py-0.5 font-mono text-[0.6875rem] font-bold uppercase text-on-paper"
-							>{movie.content_rating}</span
+							>{formatCertificate(movie.content_rating)}</span
 						>
 					{/if}
 				</div>
@@ -61,7 +61,7 @@
 				>{movie.rating ?? '–'}</span
 			>
 			<span class="ticket-label opacity-60">
-				{movie.content_rating ? `Rated ${movie.content_rating}` : 'Unrated'}
+				{movie.content_rating ? `Rated ${formatCertificate(movie.content_rating)}` : 'Unrated'}
 			</span>
 		{/if}
 	</div>

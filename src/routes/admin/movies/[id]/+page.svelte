@@ -363,7 +363,7 @@
 						<label class="a-label" for="certificate">Certificate *</label>
 						<select id="certificate" class="a-input" bind:value={form.content_rating}>
 							<option value="U">U</option>
-							<option value="UA">UA</option>
+							<option value="UA">U/A</option>
 							<option value="A">A</option>
 						</select>
 					</div>
