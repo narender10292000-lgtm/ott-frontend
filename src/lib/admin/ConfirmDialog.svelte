@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { fade, scale } from 'svelte/transition';
+	import Spinner from './Spinner.svelte';
 
 	// A small "are you sure?" box for deletes and merges.
 	let {
@@ -34,7 +35,8 @@
 			aria-labelledby="confirm-title"
 			transition:scale={{ start: 0.96, duration: 150 }}
 		>
-			<h2 id="confirm-title" class="a-h2 !text-lg">{title}</h2>
+			<p class="text-3xl" aria-hidden="true">🍿</p>
+			<h2 id="confirm-title" class="a-h2 mt-2 !text-xl">{title}</h2>
 			<p class="mt-2 text-sm a-muted">{message}</p>
 			<div class="mt-6 flex justify-end gap-2">
 				<button type="button" class="a-btn a-btn-ghost" onclick={() => (open = false)}
@@ -46,7 +48,8 @@
 					class="a-btn !bg-[var(--a-danger)]"
 					disabled={busy}
 					autofocus
-					onclick={onconfirm}>{busy ? 'Working…' : confirmLabel}</button
+					onclick={onconfirm}
+					>{#if busy}<Spinner /> Working…{:else}{confirmLabel}{/if}</button
 				>
 			</div>
 		</div>

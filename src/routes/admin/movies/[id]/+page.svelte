@@ -7,6 +7,8 @@
 	import MovieDetailPopup from '$lib/components/MovieDetailPopup.svelte';
 	import ChipInput from '$lib/admin/ChipInput.svelte';
 	import ConfirmDialog from '$lib/admin/ConfirmDialog.svelte';
+	import Icon from '$lib/admin/Icon.svelte';
+	import Spinner from '$lib/admin/Spinner.svelte';
 	import {
 		adminApi,
 		AdminApiError,
@@ -287,24 +289,40 @@
 	{#if error(key)}<p class="a-error">{label} {error(key)}</p>{/if}
 {/snippet}
 
-<div class="flex flex-wrap items-end justify-between gap-4">
-	<div>
-		<a href="/admin/movies" class="text-sm font-medium a-muted hover:underline">← Movies</a>
-		<h1 class="a-h1 mt-1">{id ? form.title || 'Movie' : 'New movie'}</h1>
+<header class="a-hero">
+	<div class="a-hero-icon"><Icon name="film" size={26} /></div>
+	<div class="min-w-0 flex-1">
+		<a
+			href="/admin/movies"
+			class="inline-flex items-center gap-1 text-sm font-semibold a-muted hover:text-[var(--a-purple)]"
+			><Icon name="arrow-left" size={15} /> Movies</a
+		>
+		<h1 class="a-h1 mt-1 truncate">{id ? form.title || 'Movie' : 'New movie'}</h1>
 	</div>
-	<div class="hidden gap-2 md:flex">
-		{#if id}<button type="button" class="a-btn a-btn-danger" onclick={() => (confirmDelete = true)}
-				>Delete</button
+	<div class="hidden items-center gap-2 md:flex">
+		{#if id}<button
+				type="button"
+				class="a-iconbtn danger"
+				data-tip="Delete"
+				aria-label="Delete"
+				onclick={() => (confirmDelete = true)}><Icon name="trash" /></button
 			>{/if}
 		<a href="/admin/movies" class="a-btn a-btn-ghost">Cancel</a>
-		<button type="button" class="a-btn" disabled={saving || loading} onclick={save}
-			>{saving ? 'Saving…' : id ? 'Save changes' : 'Add movie'}</button
-		>
+		<button type="button" class="a-btn" disabled={saving || loading} onclick={save}>
+			{#if saving}<Spinner /> Saving…{:else}<Icon name="check" />
+				{id ? 'Save changes' : 'Add movie'}{/if}
+		</button>
 	</div>
-</div>
+</header>
 
 {#if loading}
-	<p class="mt-16 text-center a-muted">Loading…</p>
+	<div class="mt-6 grid gap-5 lg:grid-cols-[minmax(0,1fr)_24rem]" aria-busy="true">
+		<div class="flex flex-col gap-5">
+			<div class="a-skel h-56 rounded-2xl"></div>
+			<div class="a-skel h-44 rounded-2xl"></div>
+		</div>
+		<div class="a-skel h-72 rounded-2xl"></div>
+	</div>
 {:else}
 	<div
 		class="a-stagger mt-6 grid gap-5 grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_24rem]"
@@ -535,25 +553,28 @@
 									/>
 									<button
 										type="button"
-										class="a-btn a-btn-ghost a-btn-sm ml-auto sm:ml-0"
+										class="a-iconbtn ml-auto sm:ml-0"
+										data-tip="Move up"
 										aria-label="Move earlier"
 										disabled={index === 0}
-										onclick={() => movePicture(index, -1)}>↑</button
+										onclick={() => movePicture(index, -1)}><Icon name="up" /></button
 									>
 									<button
 										type="button"
-										class="a-btn a-btn-ghost a-btn-sm"
+										class="a-iconbtn"
+										data-tip="Move down"
 										aria-label="Move later"
 										disabled={index === form.picture_urls.length - 1}
-										onclick={() => movePicture(index, 1)}>↓</button
+										onclick={() => movePicture(index, 1)}><Icon name="down" /></button
 									>
 									<button
 										type="button"
-										class="a-btn a-btn-danger a-btn-sm"
+										class="a-iconbtn danger"
+										data-tip="Remove"
 										aria-label="Remove picture {index + 1}"
 										onclick={() =>
 											(form.picture_urls = form.picture_urls.filter((__, i) => i !== index))}
-										>✕</button
+										><Icon name="trash" /></button
 									>
 								</div>
 							{/each}
@@ -563,7 +584,8 @@
 							class="mt-2 w-full rounded-xl border-2 border-dashed border-[var(--a-purple)] bg-[#f6e7f6] text-[var(--a-purple)] px-4 py-3 text-sm font-bold disabled:opacity-40"
 							disabled={form.picture_urls.length >= MAX_PICTURES}
 							onclick={() => (form.picture_urls = [...form.picture_urls, ''])}
-							>＋ Add picture</button
+							><span class="inline-flex items-center gap-2"><Icon name="image" /> Add picture</span
+							></button
 						>
 						{@render field('picture_urls', 'Pictures')}
 
@@ -628,7 +650,8 @@
 				<button
 					type="button"
 					class="a-btn a-btn-ghost mt-3 w-full"
-					onclick={() => (fullPreview = true)}>↗ Open full-size preview</button
+					onclick={() => (fullPreview = true)}
+					><Icon name="external" size={16} /> Open full-size preview</button
 				>
 				<ul class="mt-4 flex flex-col gap-1.5 text-sm font-medium">
 					{#each checks as check (check.label)}
@@ -676,7 +699,8 @@
 		>{/if}
 	<a href="/admin/movies" class="a-btn a-btn-ghost">Cancel</a>
 	<button type="button" class="a-btn flex-1" disabled={saving || loading} onclick={save}
-		>{saving ? 'Saving…' : id ? 'Save' : 'Add movie'}</button
+		>{#if saving}<Spinner /> Saving…{:else}<Icon name="check" />
+			{id ? 'Save' : 'Add movie'}{/if}</button
 	>
 </div>
 

@@ -1,9 +1,11 @@
 <script lang="ts">
 	import '$lib/admin/admin.css';
+	import '$lib/admin/toast.css';
+	import Icon from '$lib/admin/Icon.svelte';
 	import { fly } from 'svelte/transition';
 	import { cubicOut } from 'svelte/easing';
 	import { goto } from '$app/navigation';
-	import { page } from '$app/stores';
+	import { navigating, page } from '$app/stores';
 	import { adminApi } from '$lib/admin/api';
 	import { getToken } from '$lib/admin/session';
 
@@ -15,10 +17,10 @@
 	// On an edit page, phones show the Save bar at the bottom instead of the section tabs.
 	const editing = $derived(/^\/admin\/(movies|platforms)\/[^/]+$/.test($page.url.pathname));
 
-	const nav = [
-		{ href: '/admin/movies', label: 'Movies', icon: '🎬' },
-		{ href: '/admin/platforms', label: 'Platforms', icon: '📺' },
-		{ href: '/admin/tags', label: 'Tags', icon: '#' }
+	const nav: { href: string; label: string; icon: 'film' | 'tv' | 'tag' }[] = [
+		{ href: '/admin/movies', label: 'Movies', icon: 'film' },
+		{ href: '/admin/platforms', label: 'Platforms', icon: 'tv' },
+		{ href: '/admin/tags', label: 'Tags', icon: 'tag' }
 	];
 
 	$effect(() => {
@@ -42,10 +44,15 @@
 
 <svelte:head>
 	<meta name="robots" content="noindex, nofollow" />
+	<link
+		rel="stylesheet"
+		href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+	/>
 	<title>Admin · FilmyFlicks</title>
 </svelte:head>
 
 <div class="admin">
+	{#if $navigating}<div class="a-progress" role="progressbar" aria-label="Loading"></div>{/if}
 	{#if bare}
 		{@render children()}
 	{:else if ready}
@@ -66,20 +73,20 @@
 							? 'a-nav-active'
 							: 'text-[var(--a-muted)] hover:bg-[var(--a-soft)] hover:text-[var(--a-ink)]'}"
 					>
-						<span class="w-5 text-center" aria-hidden="true">{item.icon}</span>
+						<Icon name={item.icon} size={19} />
 						{item.label}
 					</a>
 				{/each}
 				<div class="mt-auto flex flex-col gap-1">
 					<a
 						href="/"
-						class="rounded-xl px-3 py-2.5 text-sm font-semibold text-[var(--a-muted)] hover:bg-[var(--a-soft)]"
-						>↗ View site</a
+						class="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold text-[var(--a-muted)] hover:bg-[var(--a-soft)]"
+						><Icon name="external" size={16} /> View site</a
 					>
 					<button
 						type="button"
-						class="rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-[var(--a-muted)] hover:bg-[var(--a-soft)]"
-						onclick={signOut}>↩ Sign out</button
+						class="flex items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-[var(--a-muted)] hover:bg-[var(--a-soft)]"
+						onclick={signOut}><Icon name="logout" size={16} /> Sign out</button
 					>
 				</div>
 			</aside>
@@ -122,7 +129,7 @@
 									class="flex h-7 w-12 items-center justify-center rounded-full text-base transition-colors {active
 										? 'a-tab-active'
 										: ''}"
-									aria-hidden="true">{item.icon}</span
+									aria-hidden="true"><Icon name={item.icon} size={18} /></span
 								>
 								{item.label}
 							</a>

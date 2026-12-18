@@ -5,6 +5,8 @@
 	import type { MoviesMeta } from '$lib/api';
 	import { adminApi, errorMessage, type AdminPlatform } from '$lib/admin/api';
 	import Pager from '$lib/admin/Pager.svelte';
+	import Icon from '$lib/admin/Icon.svelte';
+	import SkeletonRows from '$lib/admin/SkeletonRows.svelte';
 
 	let movies = $state<movie[]>([]);
 	let pagination = $state<MoviesMeta | null>(null);
@@ -49,13 +51,14 @@
 	});
 </script>
 
-<div class="flex flex-wrap items-end justify-between gap-4">
-	<div>
-		<p class="text-sm font-medium a-muted">Catalog</p>
+<header class="a-hero">
+	<div class="a-hero-icon"><Icon name="film" size={26} /></div>
+	<div class="min-w-0 flex-1">
 		<h1 class="a-h1">Movies</h1>
+		<p class="a-hero-count"><b>{pagination?.total_count ?? '…'}</b> movies in the catalog</p>
 	</div>
-	<a href="/admin/movies/new" class="a-btn">＋ New movie</a>
-</div>
+	<a href="/admin/movies/new" class="a-btn"><Icon name="plus" /> New movie</a>
+</header>
 
 <div class="a-card mt-6 !p-0">
 	<div class="flex flex-col gap-3 border-b border-[var(--a-line)] p-4 sm:flex-row">
@@ -79,7 +82,7 @@
 	</div>
 
 	{#if loading && !movies.length}
-		<p class="p-10 text-center a-muted">Loading movies…</p>
+		<SkeletonRows />
 	{:else if !movies.length}
 		<div class="p-12 text-center">
 			<p class="text-3xl">🍿</p>
@@ -92,7 +95,7 @@
 		</div>
 	{:else}
 		<!-- phones: one card per movie -->
-		<ul class="divide-y divide-[var(--a-line)] md:hidden" class:opacity-60={loading}>
+		<ul class="a-list divide-y divide-[var(--a-line)] md:hidden" class:opacity-60={loading}>
 			{#each movies as item (item.id)}
 				<li>
 					<a
@@ -172,12 +175,18 @@
 								<span class="font-display font-extrabold">{item.rating ?? '–'}</span>
 								<span class="ml-1 text-xs a-muted">{item.content_rating ?? ''}</span>
 							</td>
-							<td class="text-sm">{getYouTubeId(item.trailer_url) ? '▶ Yes' : '–'}</td>
+							<td class="text-sm"
+								>{#if getYouTubeId(item.trailer_url)}<span class="a-chip !py-0.5 !text-xs"
+										><Icon name="play" size={10} /> Trailer</span
+									>{:else}<span class="a-muted">–</span>{/if}</td
+							>
 							<td class="text-right">
 								<a
 									href="/admin/movies/{item.id}"
-									class="a-btn a-btn-ghost a-btn-sm"
-									onclick={(e) => e.stopPropagation()}>Edit</a
+									class="a-iconbtn a-reveal"
+									data-tip="Edit"
+									aria-label="Edit {item.title}"
+									onclick={(e) => e.stopPropagation()}><Icon name="pencil" /></a
 								>
 							</td>
 						</tr>

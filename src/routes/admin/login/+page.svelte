@@ -2,6 +2,7 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';
 	import { adminApi, AdminApiError } from '$lib/admin/api';
+	import Spinner from '$lib/admin/Spinner.svelte';
 
 	let password = $state('');
 	let showPassword = $state(false);
@@ -109,7 +110,7 @@
 		</div>
 
 		<button class="a-btn mt-6 w-full !py-3" type="submit" disabled={busy || !password}>
-			{busy ? 'Signing in…' : 'Sign in'}
+			{#if busy}<Spinner /> Signing in…{:else}Sign in{/if}
 		</button>
 		<a href="/" class="mt-5 block text-sm font-semibold a-muted hover:text-[var(--a-purple)]"
 			>← Back to the site</a

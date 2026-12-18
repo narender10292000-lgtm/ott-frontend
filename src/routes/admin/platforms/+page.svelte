@@ -2,6 +2,8 @@
 	import { goto } from '$app/navigation';
 	import { toast } from 'svelte-sonner';
 	import PlatformLogo from '$lib/components/PlatformLogo.svelte';
+	import Icon from '$lib/admin/Icon.svelte';
+	import SkeletonRows from '$lib/admin/SkeletonRows.svelte';
 	import { adminApi, errorMessage, type AdminPlatform } from '$lib/admin/api';
 
 	let platforms = $state<AdminPlatform[]>([]);
@@ -21,13 +23,14 @@
 	});
 </script>
 
-<div class="flex flex-wrap items-end justify-between gap-4">
-	<div>
-		<p class="text-sm font-medium a-muted">Catalog</p>
+<header class="a-hero">
+	<div class="a-hero-icon"><Icon name="tv" size={26} /></div>
+	<div class="min-w-0 flex-1">
 		<h1 class="a-h1">Platforms</h1>
+		<p class="a-hero-count"><b>{loading ? '…' : platforms.length}</b> streaming platforms</p>
 	</div>
-	<a href="/admin/platforms/new" class="a-btn">＋ New platform</a>
-</div>
+	<a href="/admin/platforms/new" class="a-btn"><Icon name="plus" /> New platform</a>
+</header>
 
 <div class="a-card mt-6 !p-0">
 	<div class="border-b border-[var(--a-line)] p-4">
@@ -40,14 +43,14 @@
 		/>
 	</div>
 	{#if loading}
-		<p class="p-10 text-center a-muted">Loading platforms…</p>
+		<SkeletonRows rows={5} />
 	{:else if !platforms.length}
 		<div class="p-12 text-center">
 			<p class="text-3xl">📺</p>
 			<p class="mt-3 font-display text-lg font-bold">No platforms found</p>
 		</div>
 	{:else}
-		<ul class="divide-y divide-[var(--a-line)] md:hidden">
+		<ul class="a-list divide-y divide-[var(--a-line)] md:hidden">
 			{#each platforms as platform (platform.id)}
 				<li>
 					<a
@@ -101,8 +104,10 @@
 						<td class="text-right">
 							<a
 								href="/admin/platforms/{platform.id}"
-								class="a-btn a-btn-ghost a-btn-sm"
-								onclick={(e) => e.stopPropagation()}>Edit</a
+								class="a-iconbtn a-reveal"
+								data-tip="Edit"
+								aria-label="Edit {platform.name}"
+								onclick={(e) => e.stopPropagation()}><Icon name="pencil" /></a
 							>
 						</td>
 					</tr>

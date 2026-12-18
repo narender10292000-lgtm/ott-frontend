@@ -1,9 +1,13 @@
 <script lang="ts">
 	import { toast } from 'svelte-sonner';
 	import ConfirmDialog from '$lib/admin/ConfirmDialog.svelte';
+	import Icon from '$lib/admin/Icon.svelte';
+	import Spinner from '$lib/admin/Spinner.svelte';
+	import SkeletonRows from '$lib/admin/SkeletonRows.svelte';
 	import { adminApi, errorMessage, type AdminTag } from '$lib/admin/api';
 
 	let tags = $state<AdminTag[]>([]);
+	let loading = $state(true);
 	let query = $state('');
 	let newName = $state('');
 	let editing = $state<string | null>(null);
@@ -20,6 +24,8 @@
 			tags = (await adminApi.tags.list(query.trim())).data;
 		} catch (error) {
 			toast.error(errorMessage(error));
+		} finally {
+			loading = false;
 		}
 	};
 
@@ -57,21 +63,26 @@
 	};
 </script>
 
-<div class="flex flex-wrap items-end justify-between gap-4">
-	<div>
-		<p class="text-sm font-medium a-muted">Catalog</p>
+<header class="a-hero">
+	<div class="a-hero-icon"><Icon name="tag" size={26} /></div>
+	<div class="min-w-0 flex-1">
 		<h1 class="a-h1">Tags</h1>
+		<p class="a-hero-count">
+			<b>{loading ? '…' : tags.length}</b> tags across movies and platforms
+		</p>
 	</div>
-	<form class="flex w-full gap-2 sm:w-auto" onsubmit={add}>
+	<form class="flex w-full shrink-0 gap-2 sm:w-auto" onsubmit={add}>
 		<input
-			class="a-input w-56"
+			class="a-input min-w-0 flex-1 sm:!w-56 sm:flex-none"
 			placeholder="New tag name"
 			aria-label="New tag name"
 			bind:value={newName}
 		/>
-		<button class="a-btn" type="submit" disabled={busy || !newName.trim()}>＋ Add tag</button>
+		<button class="a-btn" type="submit" disabled={busy || !newName.trim()}
+			><Icon name="plus" /> Add</button
+		>
 	</form>
-</div>
+</header>
 
 <div class="a-card mt-6 !p-0">
 	<div class="border-b border-[var(--a-line)] p-4">
@@ -83,64 +94,86 @@
 			bind:value={query}
 		/>
 	</div>
-	<table class="a-table a-table-stack">
-		<thead
-			><tr
-				><th>Tag</th><th>Movies</th><th>Platforms</th><th><span class="sr-only">Actions</span></th
-				></tr
-			></thead
-		>
-		<tbody>
-			{#each tags as tag (tag.id)}
-				<tr>
-					<td>
-						{#if editing === tag.id}
-							<form class="flex gap-2" onsubmit={(e) => (e.preventDefault(), rename(tag))}>
-								<!-- svelte-ignore a11y_autofocus -->
-								<input
-									class="a-input max-w-[14rem]"
-									aria-label="New name"
-									bind:value={editName}
-									autofocus
-								/>
-								<button class="a-btn a-btn-sm" type="submit" disabled={busy}>Save</button>
+	{#if loading}
+		<SkeletonRows thumb={false} />
+	{:else}
+		<table class="a-table a-table-stack">
+			<thead
+				><tr
+					><th>Tag</th><th>Movies</th><th>Platforms</th><th><span class="sr-only">Actions</span></th
+					></tr
+				></thead
+			>
+			<tbody>
+				{#each tags as tag (tag.id)}
+					<tr>
+						<td>
+							{#if editing === tag.id}
+								<form class="flex gap-2" onsubmit={(e) => (e.preventDefault(), rename(tag))}>
+									<!-- svelte-ignore a11y_autofocus -->
+									<input
+										class="a-input max-w-[14rem]"
+										aria-label="New name"
+										bind:value={editName}
+										autofocus
+									/>
+									<button
+										class="a-iconbtn"
+										type="submit"
+										data-tip="Save"
+										aria-label="Save name"
+										disabled={busy}
+										>{#if busy}<Spinner />{:else}<Icon name="check" />{/if}</button
+									>
+									<button
+										class="a-iconbtn"
+										type="button"
+										data-tip="Cancel"
+										aria-label="Cancel rename"
+										onclick={() => (editing = null)}><Icon name="x" /></button
+									>
+								</form>
+							{:else}
+								<span class="a-chip">{tag.name}</span>
+							{/if}
+						</td>
+						<td class="font-display font-extrabold" data-label="movies">{tag.movie_count}</td>
+						<td class="font-display font-extrabold" data-label="platforms">{tag.platform_count}</td>
+						<td>
+							<div class="a-reveal flex justify-start gap-1 md:justify-end">
 								<button
-									class="a-btn a-btn-ghost a-btn-sm"
 									type="button"
-									onclick={() => (editing = null)}>Cancel</button
+									class="a-iconbtn"
+									data-tip="Rename"
+									aria-label="Rename {tag.name}"
+									onclick={() => ((editing = tag.id), (editName = tag.name))}
+									><Icon name="pencil" /></button
 								>
-							</form>
-						{:else}
-							<span class="a-chip">{tag.name}</span>
-						{/if}
-					</td>
-					<td class="font-display font-extrabold" data-label="movies">{tag.movie_count}</td>
-					<td class="font-display font-extrabold" data-label="platforms">{tag.platform_count}</td>
-					<td>
-						<div class="flex justify-start gap-2 md:justify-end">
-							<button
-								type="button"
-								class="a-btn a-btn-ghost a-btn-sm"
-								onclick={() => ((editing = tag.id), (editName = tag.name))}>Rename</button
-							>
-							<button
-								type="button"
-								class="a-btn a-btn-ghost a-btn-sm"
-								onclick={() => ((mergeFrom = tag), (mergeInto = ''))}>Merge</button
-							>
-							<button
-								type="button"
-								class="a-btn a-btn-danger a-btn-sm"
-								onclick={() => ((deleteTag = tag), (confirmDelete = true))}>Delete</button
-							>
-						</div>
-					</td>
-				</tr>
-			{:else}
-				<tr><td colspan="4" class="p-10 text-center a-muted">No tags found</td></tr>
-			{/each}
-		</tbody>
-	</table>
+								<button
+									type="button"
+									class="a-iconbtn"
+									data-tip="Merge into…"
+									aria-label="Merge {tag.name}"
+									onclick={() => ((mergeFrom = tag), (mergeInto = ''))}
+									><Icon name="merge" /></button
+								>
+								<button
+									type="button"
+									class="a-iconbtn danger"
+									data-tip="Delete"
+									aria-label="Delete {tag.name}"
+									onclick={() => ((deleteTag = tag), (confirmDelete = true))}
+									><Icon name="trash" /></button
+								>
+							</div>
+						</td>
+					</tr>
+				{:else}
+					<tr><td colspan="4" class="p-10 text-center a-muted">No tags found</td></tr>
+				{/each}
+			</tbody>
+		</table>
+	{/if}
 </div>
 
 {#if mergeFrom}

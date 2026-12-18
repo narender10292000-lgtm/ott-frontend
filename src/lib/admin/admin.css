@@ -30,10 +30,14 @@
 	--a-danger: #d0193b;
 	--a-ok: #1b8a4b;
 	--a-shadow: 0 1px 2px rgb(60 10 40 / 0.05), 0 10px 28px -14px rgb(130 11 133 / 0.25);
+	/* Type: a characterful display face for headings, a friendly rounded sans for everything else */
+	--a-display: 'Bricolage Grotesque', 'Inter Tight', ui-sans-serif, system-ui, sans-serif;
+	--a-body: 'Plus Jakarta Sans', 'Inter', ui-sans-serif, system-ui, sans-serif;
 	min-height: 100vh;
 	background: var(--a-bg);
 	color: var(--a-ink);
-	font-family: var(--font-sans);
+	font-family: var(--a-body);
+	font-size: 15px;
 	color-scheme: light;
 }
 .admin ::selection {
@@ -51,7 +55,7 @@
 	-webkit-background-clip: text;
 	background-clip: text;
 	color: transparent;
-	font-family: var(--font-display);
+	font-family: var(--a-display);
 	font-weight: 800;
 	letter-spacing: -0.03em;
 }
@@ -64,11 +68,12 @@
 	padding: 20px;
 }
 .a-h1 {
-	font: 800 2rem/1.1 var(--font-display);
-	letter-spacing: -0.03em;
+	font: 800 2.6rem/1 var(--a-display);
+	letter-spacing: -0.035em;
 }
 .a-h2 {
-	font: 700 1rem/1.3 var(--font-display);
+	font: 700 1.125rem/1.3 var(--a-display);
+	letter-spacing: -0.01em;
 }
 .a-muted {
 	color: var(--a-muted);
@@ -207,7 +212,7 @@ textarea.a-input {
 	border-radius: 8px;
 	background: var(--a-orange);
 	color: #fff;
-	font: 800 13px var(--font-display);
+	font: 800 14px var(--a-display);
 	transform: rotate(-6deg);
 	box-shadow: 0 4px 10px -4px currentColor;
 }
@@ -390,7 +395,7 @@ button.a-chip:hover {
 	}
 	.a-table-stack td[data-label]::after {
 		content: ' ' attr(data-label);
-		font: 500 12px var(--font-sans);
+		font: 500 12px var(--a-body);
 		color: var(--a-muted);
 	}
 	.a-h1 {
@@ -422,4 +427,172 @@ button.a-chip:hover {
 .a-tab-active {
 	background: var(--a-grad);
 	color: #fff;
+}
+
+/* ── Page header: a soft gradient banner with a big title, a fun icon and the main action ── */
+.a-hero {
+	position: relative;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 16px 20px;
+	overflow: hidden;
+	padding: 24px 28px;
+	border-radius: 24px;
+	background:
+		radial-gradient(circle at 100% 0%, rgb(2 122 241 / 0.16), transparent 45%),
+		radial-gradient(circle at 0% 100%, rgb(248 107 26 / 0.16), transparent 45%),
+		linear-gradient(100deg, rgb(230 3 47 / 0.06), rgb(130 11 133 / 0.06));
+	border: 1px solid var(--a-line);
+	animation: a-rise 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.a-hero-icon {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 56px;
+	height: 56px;
+	border-radius: 18px;
+	background: var(--a-grad);
+	color: #fff;
+	box-shadow: 0 10px 24px -10px rgb(130 11 133 / 0.6);
+	transform: rotate(-8deg);
+	transition: transform 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.a-hero:hover .a-hero-icon {
+	transform: rotate(0deg) scale(1.05);
+}
+.a-hero-count {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	margin-top: 6px;
+	font-size: 14px;
+	font-weight: 600;
+	color: var(--a-muted);
+}
+.a-hero-count b {
+	font: 800 1rem var(--a-display);
+	color: var(--a-purple);
+}
+
+/* ── Round icon buttons for row actions, with a little tooltip ── */
+.a-iconbtn {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 38px;
+	height: 38px;
+	border-radius: 999px;
+	color: var(--a-muted);
+	background: transparent;
+	transition:
+		background-color 150ms ease,
+		color 150ms ease,
+		transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.a-iconbtn:hover {
+	background: #f6e7f6;
+	color: var(--a-purple);
+	transform: translateY(-2px) rotate(-6deg);
+}
+.a-iconbtn.danger:hover {
+	background: #fde6ea;
+	color: var(--a-danger);
+	transform: translateY(-2px) rotate(6deg);
+}
+.a-iconbtn:disabled {
+	opacity: 0.35;
+	pointer-events: none;
+}
+.a-iconbtn[data-tip]::after {
+	content: attr(data-tip);
+	position: absolute;
+	bottom: calc(100% + 6px);
+	left: 50%;
+	padding: 4px 8px;
+	border-radius: 8px;
+	background: var(--a-ink);
+	color: #fff;
+	font: 600 11px var(--a-body);
+	white-space: nowrap;
+	pointer-events: none;
+	opacity: 0;
+	transform: translate(-50%, 4px);
+	transition:
+		opacity 150ms ease,
+		transform 150ms ease;
+}
+.a-iconbtn[data-tip]:hover::after,
+.a-iconbtn[data-tip]:focus-visible::after {
+	opacity: 1;
+	transform: translate(-50%, 0);
+}
+
+/* Row actions slide in when you point at a row (always shown on touch screens) */
+@media (hover: hover) {
+	.a-reveal {
+		opacity: 0;
+		transform: translateX(8px);
+		transition:
+			opacity 180ms ease,
+			transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+	}
+	tr:hover .a-reveal,
+	li:hover .a-reveal,
+	.a-reveal:focus-within {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+/* List rows as soft cards */
+.a-list > li {
+	transition:
+		background-color 150ms ease,
+		transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.a-list > li:hover {
+	background: #fff3ea;
+}
+
+/* ── Loading: shimmer placeholders and a thin progress bar ── */
+.a-skel {
+	display: block;
+	background: linear-gradient(90deg, var(--a-soft) 0%, #fff 50%, var(--a-soft) 100%);
+	background-size: 200% 100%;
+	animation: a-shimmer 1.2s ease-in-out infinite;
+}
+@keyframes a-shimmer {
+	from {
+		background-position: 100% 0;
+	}
+	to {
+		background-position: -100% 0;
+	}
+}
+.a-progress {
+	position: fixed;
+	inset: 0 0 auto 0;
+	z-index: 60;
+	height: 3px;
+	overflow: hidden;
+}
+.a-progress::before {
+	content: '';
+	position: absolute;
+	inset: 0;
+	width: 40%;
+	background: var(--a-grad);
+	border-radius: 999px;
+	animation: a-progress 1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+@keyframes a-progress {
+	from {
+		transform: translateX(-100%);
+	}
+	to {
+		transform: translateX(260%);
+	}
 }
