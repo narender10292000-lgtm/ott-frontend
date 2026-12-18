@@ -3,7 +3,9 @@
 	import MovieDetailPopup from '$lib/components/MovieDetailPopup.svelte';
 	import PlatformLogo from '$lib/components/PlatformLogo.svelte';
 	import SortMenu from '$lib/components/SortMenu.svelte';
-	import { onMount } from 'svelte';
+	import { onDestroy, onMount } from 'svelte';
+	import { page as pageStore } from '$app/stores';
+	import { appService } from '$lib/services/core/app-service';
 	import { toast } from 'svelte-sonner';
 	import type { movie as MovieItem } from '$lib';
 	import type { PageData } from './$types';
@@ -22,19 +24,71 @@
 	let selectedMovie: MovieItem | null = null;
 	let isDetailsOpen = false;
 
-	$: movies = data.movies ?? [];
+	// The API sends 25 movies a page; more are loaded as you scroll. Language and sort are applied
+	// by the API, so they cover every movie on the platform, not only the ones loaded so far.
+	let movies: MovieItem[] = data.movies ?? [];
+	let page = data.pagination?.current_page ?? 1;
+	let totalPages = data.pagination?.total_pages ?? 1;
+	let totalCount = data.pagination?.total_count ?? movies.length;
+	let isLoadingMore = false;
+	let request = 0;
+	let sentinel: HTMLDivElement | undefined;
+
 	$: platformName = data.platform?.name ?? data.ott ?? 'Platform';
-	$: languages = [...new Set(movies.flatMap((movie) => movie.languages ?? []))].sort();
-	$: filteredMovies = movies
-		.filter((movie) => !selectedLanguage || movie.languages?.includes(selectedLanguage))
-		.sort((a, b) => {
-			if (sortBy === 'rating') return Number(b.rating ?? 0) - Number(a.rating ?? 0);
-			if (sortBy === 'title') return a.title.localeCompare(b.title);
-			return (b.ott_release_date ?? '').localeCompare(a.ott_release_date ?? '');
-		});
+	$: platformId = data.platform?.id ?? $pageStore.url.searchParams.get('id') ?? '';
+	$: languages = data.languages ?? [];
+	$: hasMore = page < totalPages;
+	$: filteredMovies = movies;
 	$: selectedIndex = selectedMovie
 		? filteredMovies.findIndex((movie) => movie.id === selectedMovie?.id)
 		: -1;
+
+	const fetchPage = async (nextPage: number) => {
+		const current = ++request;
+		isLoadingMore = true;
+		try {
+			const response = await appService.movieService.getMoviesByOTT(platformId, {
+				page: nextPage,
+				language: selectedLanguage,
+				sort: sortBy
+			});
+			if (current !== request) return;
+			movies = nextPage === 1 ? response.data : [...movies, ...response.data];
+			page = response.pagination?.current_page ?? nextPage;
+			totalPages = response.pagination?.total_pages ?? page;
+			if (!selectedLanguage) totalCount = response.pagination?.total_count ?? movies.length;
+		} catch (error) {
+			console.error('Error fetching movies', error);
+			toast.error('Could not load more movies. Please try again.');
+		} finally {
+			if (current === request) isLoadingMore = false;
+		}
+	};
+
+	// Changing the language or the sort starts again from page 1.
+	let firstRun = true;
+	$: {
+		void selectedLanguage;
+		void sortBy;
+		if (firstRun) firstRun = false;
+		else fetchPage(1);
+	}
+
+	const loadMore = () => {
+		if (hasMore && !isLoadingMore) fetchPage(page + 1);
+	};
+
+	// Loads the next page when the end of the list scrolls into view.
+	$: if (sentinel) observeSentinel(sentinel);
+	let observer: IntersectionObserver | null = null;
+	const observeSentinel = (node: HTMLElement) => {
+		observer?.disconnect();
+		observer = new IntersectionObserver((entries) => entries[0]?.isIntersecting && loadMore(), {
+			rootMargin: '600px 0px'
+		});
+		observer.observe(node);
+	};
+	onDestroy(() => observer?.disconnect());
 
 	onMount(() => {
 		if (data.loadError) {
@@ -106,17 +160,17 @@
 				<p
 					class="font-display text-[2.5rem] font-extrabold leading-none tracking-[-0.05em] sm:text-[4rem]"
 				>
-					{String(movies.length).padStart(2, '0')}
+					{String(totalCount).padStart(2, '0')}
 				</p>
 				<p class="ticket-label text-ink-faint sm:mt-1">
-					{movies.length === 1 ? 'Film' : 'Films'} showing
+					{totalCount === 1 ? 'Film' : 'Films'} showing
 				</p>
 			</div>
 		</div>
 	</section>
 
 	<!-- filters -->
-	{#if movies.length}
+	{#if totalCount}
 		<div class="mt-6 flex items-center justify-between gap-3">
 			<div
 				class="no-scrollbar -mx-1 flex min-w-0 gap-2 overflow-x-auto px-1 py-1 [mask-image:linear-gradient(to_right,black_85%,transparent)] sm:[mask-image:none]"
@@ -166,6 +220,13 @@
 			</div>
 		{/each}
 	</section>
+
+	<!-- the next page loads when this comes into view -->
+	{#if hasMore}
+		<div bind:this={sentinel} class="mt-10 flex justify-center" aria-live="polite">
+			<p class="ticket-label text-ink-faint">{isLoadingMore ? 'Printing more tickets…' : ''}</p>
+		</div>
+	{/if}
 </main>
 
 {#if isDetailsOpen && selectedMovie}

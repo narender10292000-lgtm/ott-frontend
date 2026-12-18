@@ -1,4 +1,5 @@
 import type { movie, platform } from '$lib';
+import type { MoviesMeta } from '$lib/api';
 import { appService } from '$lib/services/core/app-service';
 import type { PageLoad } from './$types';
 
@@ -7,17 +8,21 @@ export const load: PageLoad = async ({ url }) => {
 	const ottId = url.searchParams.get('id');
 
 	let movies: movie[] = [];
+	let pagination: MoviesMeta | null = null;
+	let languages: string[] = [];
 	let platformDetails: platform | null = null;
 	let loadError = false;
 
 	const [moviesResult, platformResult] = await Promise.allSettled([
-		appService.movieService.getMoviesByOTT(ottId ?? ''),
+		appService.movieService.getMoviesByOTT(ottId ?? '', { sort: 'rating' }),
 		ottId ? appService.platformService.getPlatform(ottId) : Promise.resolve(null)
 	]);
 
 	if (moviesResult.status === 'fulfilled') {
 		if (moviesResult.value.status === 'success') {
 			movies = moviesResult.value.data;
+			pagination = moviesResult.value.pagination ?? null;
+			languages = moviesResult.value.languages ?? [];
 		}
 	} else {
 		console.error('Error fetching movies', moviesResult.reason);
@@ -30,5 +35,5 @@ export const load: PageLoad = async ({ url }) => {
 		platformDetails = platformResult.value.data ?? platformResult.value;
 	}
 
-	return { movies, ott, platform: platformDetails, loadError };
+	return { movies, pagination, languages, ott, platform: platformDetails, loadError };
 };

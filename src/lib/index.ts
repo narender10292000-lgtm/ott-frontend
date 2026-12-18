@@ -32,16 +32,17 @@ export type movie = {
 	cast: { [role: string]: string };
 	director: string;
 	music_director: string;
+	// One poster, then any extra pictures in the order the admin set them.
 	images: {
 		poster?: string;
-		still1?: string;
-		still2?: string;
+		pictures?: string[];
 	};
 	trailer_url: string | null;
 	languages: string[];
 	rating: string | null;
 	content_rating: string | null;
 	tags: string[];
+	platforms?: { id: string; name: string }[];
 };
 
 // Local logos in /static, used when a platform's logo_url fails to load.

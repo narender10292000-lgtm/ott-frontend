@@ -49,7 +49,7 @@
 			poster = item.images.poster;
 		});
 		const loaded: (string | undefined)[] = [];
-		[item.images?.still1, item.images?.still2].forEach((src, index) =>
+		(item.images?.pictures ?? []).forEach((src, index) =>
 			whenLoaded(src, (ratio) => {
 				if (request !== imageRequest || !src) return;
 				remember(src, ratio);
