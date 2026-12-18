@@ -1,12 +1,15 @@
 <script>
 	import '../app.css';
 	import Header from '$lib/components/Header.svelte';
-	import { navigating } from '$app/stores';
+	import { navigating, page } from '$app/stores';
 	import { Toaster } from 'svelte-sonner';
+
+	// The admin has its own layout, without the public header and footer.
+	$: isAdmin = $page.url.pathname.startsWith('/admin');
 </script>
 
-<div class="flex min-h-screen flex-col bg-canvas text-ink">
-	{#if $navigating}
+<div class={isAdmin ? '' : 'flex min-h-screen flex-col bg-canvas text-ink'}>
+	{#if $navigating && !isAdmin}
 		<!-- a ticket "printing" while the next page loads -->
 		<div
 			class="fixed inset-x-0 top-0 z-[60] h-0.5 overflow-hidden"
@@ -17,27 +20,31 @@
 		</div>
 	{/if}
 
-	<Header />
+	{#if !isAdmin}
+		<Header />
+	{/if}
 
-	<div class="flex-1">
+	<div class={isAdmin ? '' : 'flex-1'}>
 		<slot />
 	</div>
 
-	<footer class="border-t border-line py-8">
-		<div
-			class="mx-auto flex max-w-7xl flex-col gap-2 px-5 font-mono sm:px-8 lg:px-12 text-label uppercase tracking-[0.12em] text-ink-faint sm:flex-row sm:items-center sm:justify-between"
-		>
-			<p>
-				<span
-					class="font-display text-small font-extrabold normal-case tracking-tight text-ink-muted"
-					>FilmyFlicks</span
-				> · A movie guide for streaming
-			</p>
-			<p>Trailers play from YouTube · we don't stream movies</p>
-		</div>
-	</footer>
+	{#if !isAdmin}
+		<footer class="border-t border-line py-8">
+			<div
+				class="mx-auto flex max-w-7xl flex-col gap-2 px-5 font-mono sm:px-8 lg:px-12 text-label uppercase tracking-[0.12em] text-ink-faint sm:flex-row sm:items-center sm:justify-between"
+			>
+				<p>
+					<span
+						class="font-display text-small font-extrabold normal-case tracking-tight text-ink-muted"
+						>FilmyFlicks</span
+					> · A movie guide for streaming
+				</p>
+				<p>Trailers play from YouTube · we don't stream movies</p>
+			</div>
+		</footer>
+	{/if}
 </div>
-<Toaster theme="dark" position="bottom-right" />
+<Toaster theme={isAdmin ? 'light' : 'dark'} position="bottom-right" />
 
 <style>
 	.printing {

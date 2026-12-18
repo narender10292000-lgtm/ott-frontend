@@ -1,0 +1,180 @@
+<script lang="ts">
+	import { goto } from '$app/navigation';
+	import { page } from '$app/stores';
+	import { toast } from 'svelte-sonner';
+	import OttCard from '$lib/components/OttCard.svelte';
+	import ChipInput from '$lib/admin/ChipInput.svelte';
+	import ConfirmDialog from '$lib/admin/ConfirmDialog.svelte';
+	import {
+		adminApi,
+		AdminApiError,
+		errorMessage,
+		type FieldErrors,
+		type PlatformInput
+	} from '$lib/admin/api';
+	import { createImageStatus } from '$lib/admin/imageStatus.svelte';
+
+	const id = $derived($page.params.id === 'new' ? null : ($page.params.id ?? null));
+
+	let form = $state<PlatformInput>({ name: '', logo_url: '', tag_names: [] });
+	let movieCount = $state(0);
+	let errors = $state<FieldErrors>({});
+	let tagNames = $state<string[]>([]);
+	let loading = $state(true);
+	let saving = $state(false);
+	let confirmDelete = $state(false);
+	let deleting = $state(false);
+	const images = createImageStatus();
+
+	$effect(() => {
+		const platformId = id;
+		loading = true;
+		Promise.all([
+			platformId ? adminApi.platforms.get(platformId) : Promise.resolve(null),
+			platformId ? adminApi.platforms.list() : Promise.resolve(null),
+			adminApi.tags.list()
+		])
+			.then(([platform, all, tags]) => {
+				tagNames = tags.data.map((t) => t.name);
+				form = platform
+					? {
+							name: platform.name,
+							logo_url: platform.logo_url,
+							tag_names: platform.tags.map((t) => t.name)
+						}
+					: { name: '', logo_url: '', tag_names: [] };
+				movieCount = all?.data.find((p) => p.id === platformId)?.movie_count ?? 0;
+			})
+			.catch((error) => toast.error(errorMessage(error)))
+			.finally(() => (loading = false));
+	});
+
+	$effect(() => images.check(form.logo_url.trim()));
+
+	const error = (key: string) => errors[key]?.[0];
+
+	const save = async () => {
+		errors = {};
+		if (!form.name.trim()) errors.name = ["can't be blank"];
+		if (!/^https?:\/\/\S+$/.test(form.logo_url.trim()))
+			errors.logo_url = ['must be a link starting with https://'];
+		if (Object.keys(errors).length) return toast.error('Please fill the highlighted fields');
+
+		saving = true;
+		try {
+			const saved = await adminApi.platforms.save(id, { ...form, logo_url: form.logo_url.trim() });
+			toast.success(id ? 'Saved' : `${saved.name} added`);
+			if (!id) await goto(`/admin/platforms/${saved.id}`, { replaceState: true });
+		} catch (err) {
+			if (err instanceof AdminApiError && err.status === 422) errors = err.errors;
+			toast.error(errorMessage(err));
+		} finally {
+			saving = false;
+		}
+	};
+
+	const remove = async () => {
+		if (!id) return;
+		deleting = true;
+		try {
+			await adminApi.platforms.remove(id);
+			toast.success(`${form.name} deleted`);
+			await goto('/admin/platforms');
+		} catch (err) {
+			toast.error(errorMessage(err));
+		} finally {
+			deleting = false;
+			confirmDelete = false;
+		}
+	};
+
+	const preview = $derived({
+		id: id ?? 'preview',
+		name: form.name || 'Platform name',
+		logo_url: form.logo_url.trim(),
+		tags: form.tag_names.map((name) => ({ id: name, name }))
+	});
+</script>
+
+<svelte:head><title>{id ? form.name || 'Platform' : 'New platform'} · Admin</title></svelte:head>
+
+<div class="flex flex-wrap items-end justify-between gap-4">
+	<div>
+		<a href="/admin/platforms" class="text-sm font-medium a-muted hover:underline">← Platforms</a>
+		<h1 class="a-h1 mt-1">{id ? form.name || 'Platform' : 'New platform'}</h1>
+	</div>
+	<div class="flex gap-2">
+		{#if id}<button type="button" class="a-btn a-btn-danger" onclick={() => (confirmDelete = true)}
+				>Delete</button
+			>{/if}
+		<a href="/admin/platforms" class="a-btn a-btn-ghost">Cancel</a>
+		<button type="button" class="a-btn" disabled={saving || loading} onclick={save}
+			>{saving ? 'Saving…' : id ? 'Save changes' : 'Add platform'}</button
+		>
+	</div>
+</div>
+
+{#if loading}
+	<p class="mt-16 text-center a-muted">Loading…</p>
+{:else}
+	<div class="mt-6 grid gap-5 lg:grid-cols-[minmax(0,1fr)_24rem]">
+		<section class="a-card">
+			<div class="mb-4 flex items-center gap-2.5">
+				<span class="a-sticker">1</span>
+				<h2 class="a-h2">Platform details</h2>
+			</div>
+			<label class="a-label" for="name">Name *</label>
+			<input
+				id="name"
+				class="a-input"
+				bind:value={form.name}
+				aria-invalid={error('name') ? 'true' : undefined}
+			/>
+			{#if error('name')}<p class="a-error">Name {error('name')}</p>{/if}
+
+			<label class="a-label mt-4" for="logo">Logo link *</label>
+			<input
+				id="logo"
+				class="a-input"
+				placeholder="https://…"
+				bind:value={form.logo_url}
+				aria-invalid={error('logo_url') ? 'true' : undefined}
+			/>
+			{#if error('logo_url')}<p class="a-error">Logo {error('logo_url')}</p>
+			{:else if images.of(form.logo_url.trim()) === 'broken'}<p class="a-error">
+					This logo link doesn't load
+				</p>
+			{:else if images.of(form.logo_url.trim()) === 'ok'}<p class="a-hint">✓ Logo loads</p>{/if}
+
+			<label class="a-label mt-4" for="tags">Tags</label>
+			<ChipInput
+				id="tags"
+				bind:values={form.tag_names}
+				suggestions={tagNames}
+				placeholder="e.g. Thriller"
+			/>
+		</section>
+
+		<section class="a-card">
+			<h2 class="a-h2">Live preview</h2>
+			<p class="mt-1 text-xs a-muted">The platform's ticket on the home page</p>
+			<div class="mt-3 rounded-xl bg-[#0a0a0b] p-4">
+				<OttCard platform={preview} index={0} featured still />
+			</div>
+			{#if id}<p class="mt-3 text-sm a-muted">
+					{movieCount}
+					{movieCount === 1 ? 'movie' : 'movies'} on this platform
+				</p>{/if}
+		</section>
+	</div>
+{/if}
+
+<ConfirmDialog
+	bind:open={confirmDelete}
+	title="Delete {form.name}?"
+	message={movieCount
+		? `Its ${movieCount} movie links are removed too (the movies themselves stay). This can't be undone.`
+		: "This can't be undone."}
+	busy={deleting}
+	onconfirm={remove}
+/>

@@ -22,6 +22,8 @@
 	export let onclose: () => void;
 	export let onprev: (() => void) | null = null;
 	export let onnext: (() => void) | null = null;
+	// In the admin's preview frame: don't take focus away from the form being edited.
+	export let preview = false;
 
 	// Images are only shown once they load, so a broken link never takes space and then collapses.
 	let poster: string | null = null;
@@ -182,7 +184,9 @@
 		};
 	};
 
-	const focusOnMount = (node: HTMLElement) => node.focus({ preventScroll: true });
+	const focusOnMount = (node: HTMLElement) => {
+		if (!preview) node.focus({ preventScroll: true });
+	};
 
 	const onKeydown = (event: KeyboardEvent) => {
 		if (event.key === 'Escape') {

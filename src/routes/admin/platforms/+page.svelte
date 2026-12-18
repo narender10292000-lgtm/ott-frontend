@@ -1,0 +1,86 @@
+<script lang="ts">
+	import { goto } from '$app/navigation';
+	import { toast } from 'svelte-sonner';
+	import PlatformLogo from '$lib/components/PlatformLogo.svelte';
+	import { adminApi, errorMessage, type AdminPlatform } from '$lib/admin/api';
+
+	let platforms = $state<AdminPlatform[]>([]);
+	let query = $state('');
+	let loading = $state(true);
+
+	$effect(() => {
+		const q = query.trim();
+		const timer = setTimeout(() => {
+			adminApi.platforms
+				.list(q)
+				.then((result) => (platforms = result.data))
+				.catch((error) => toast.error(errorMessage(error)))
+				.finally(() => (loading = false));
+		}, 200);
+		return () => clearTimeout(timer);
+	});
+</script>
+
+<div class="flex flex-wrap items-end justify-between gap-4">
+	<div>
+		<p class="text-sm font-medium a-muted">Catalog</p>
+		<h1 class="a-h1">Platforms</h1>
+	</div>
+	<a href="/admin/platforms/new" class="a-btn">＋ New platform</a>
+</div>
+
+<div class="a-card mt-6 !p-0">
+	<div class="border-b border-[var(--a-line)] p-4">
+		<input
+			class="a-input max-w-xs"
+			type="search"
+			placeholder="Search platforms…"
+			aria-label="Search platforms"
+			bind:value={query}
+		/>
+	</div>
+	{#if loading}
+		<p class="p-10 text-center a-muted">Loading platforms…</p>
+	{:else if !platforms.length}
+		<div class="p-12 text-center">
+			<p class="text-3xl">📺</p>
+			<p class="mt-3 font-display text-lg font-bold">No platforms found</p>
+		</div>
+	{:else}
+		<table class="a-table">
+			<thead>
+				<tr
+					><th>Platform</th><th>Tags</th><th>Movies</th><th><span class="sr-only">Edit</span></th
+					></tr
+				>
+			</thead>
+			<tbody>
+				{#each platforms as platform (platform.id)}
+					<tr class="cursor-pointer" onclick={() => goto(`/admin/platforms/${platform.id}`)}>
+						<td>
+							<div class="flex items-center gap-3">
+								<PlatformLogo name={platform.name} logoUrl={platform.logo_url} class="h-10 w-10" />
+								<span class="font-semibold">{platform.name}</span>
+							</div>
+						</td>
+						<td>
+							<div class="flex flex-wrap gap-1.5">
+								{#each platform.tags as tag (tag.id)}<span
+										class="a-chip a-chip-off !py-0.5 !text-xs">{tag.name}</span
+									>{/each}
+							</div>
+						</td>
+						<td class="font-display font-extrabold">{platform.movie_count ?? 0}</td>
+						<td class="text-right">
+							<a
+								href="/admin/platforms/{platform.id}"
+								class="a-btn a-btn-ghost a-btn-sm"
+								onclick={(e) => e.stopPropagation()}>Edit</a
+							>
+						</td>
+					</tr>
+				{/each}
+			</tbody>
+		</table>
+	{/if}
+</div>
