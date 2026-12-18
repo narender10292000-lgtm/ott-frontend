@@ -62,7 +62,7 @@
 		<p class="text-sm font-medium a-muted">Catalog</p>
 		<h1 class="a-h1">Tags</h1>
 	</div>
-	<form class="flex gap-2" onsubmit={add}>
+	<form class="flex w-full gap-2 sm:w-auto" onsubmit={add}>
 		<input
 			class="a-input w-56"
 			placeholder="New tag name"
@@ -83,7 +83,7 @@
 			bind:value={query}
 		/>
 	</div>
-	<table class="a-table">
+	<table class="a-table a-table-stack">
 		<thead
 			><tr
 				><th>Tag</th><th>Movies</th><th>Platforms</th><th><span class="sr-only">Actions</span></th
@@ -114,10 +114,10 @@
 							<span class="a-chip">{tag.name}</span>
 						{/if}
 					</td>
-					<td class="font-display font-extrabold">{tag.movie_count}</td>
-					<td class="font-display font-extrabold">{tag.platform_count}</td>
+					<td class="font-display font-extrabold" data-label="movies">{tag.movie_count}</td>
+					<td class="font-display font-extrabold" data-label="platforms">{tag.platform_count}</td>
 					<td>
-						<div class="flex justify-end gap-2">
+						<div class="flex justify-start gap-2 md:justify-end">
 							<button
 								type="button"
 								class="a-btn a-btn-ghost a-btn-sm"

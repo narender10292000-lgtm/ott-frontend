@@ -319,3 +319,52 @@ button.a-chip:hover {
 .a-thumb img {
 	animation: a-fade 300ms ease-out both;
 }
+
+/* ── Phones ── */
+@media (max-width: 767px) {
+	/* A table that becomes one card per row: name and counts on top, actions below */
+	.a-table-stack thead {
+		display: none;
+	}
+	.a-table-stack tbody tr {
+		display: grid;
+		grid-template-columns: 1fr auto auto;
+		align-items: center;
+		gap: 10px 14px;
+		padding: 12px 16px;
+		border-bottom: 1px solid var(--a-line);
+	}
+	.a-table-stack tbody tr:last-child {
+		border-bottom: none;
+	}
+	.a-table-stack td {
+		padding: 0;
+		border: none;
+	}
+	.a-table-stack td:last-child {
+		grid-column: 1 / -1;
+	}
+	.a-table-stack td[data-label]::after {
+		content: ' ' attr(data-label);
+		font: 500 12px var(--font-sans);
+		color: var(--a-muted);
+	}
+	.a-h1 {
+		font-size: 1.75rem;
+	}
+	.a-card {
+		padding: 16px;
+		border-radius: 14px;
+	}
+	/* Bigger tap targets */
+	.a-btn-sm {
+		padding: 8px 14px;
+	}
+	.a-input {
+		font-size: 16px; /* stops iPhone zooming in when a field is tapped */
+	}
+}
+
+.a-row {
+	transition: background-color 120ms ease;
+}

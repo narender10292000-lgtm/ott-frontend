@@ -103,7 +103,7 @@
 		<a href="/admin/platforms" class="text-sm font-medium a-muted hover:underline">← Platforms</a>
 		<h1 class="a-h1 mt-1">{id ? form.name || 'Platform' : 'New platform'}</h1>
 	</div>
-	<div class="flex gap-2">
+	<div class="hidden gap-2 md:flex">
 		{#if id}<button type="button" class="a-btn a-btn-danger" onclick={() => (confirmDelete = true)}
 				>Delete</button
 			>{/if}
@@ -117,7 +117,9 @@
 {#if loading}
 	<p class="mt-16 text-center a-muted">Loading…</p>
 {:else}
-	<div class="a-stagger mt-6 grid gap-5 lg:grid-cols-[minmax(0,1fr)_24rem]">
+	<div
+		class="a-stagger mt-6 grid gap-5 grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_24rem]"
+	>
 		<section class="a-card">
 			<div class="mb-4 flex items-center gap-2.5">
 				<span class="a-sticker">1</span>
@@ -176,6 +178,22 @@
 		</section>
 	</div>
 {/if}
+
+<!-- phones: the actions stay at the bottom of the screen -->
+<div
+	class="fixed inset-x-0 bottom-0 z-30 flex gap-2 border-t border-[var(--a-line)] bg-white/95 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 backdrop-blur md:hidden"
+>
+	{#if id}<button
+			type="button"
+			class="a-btn a-btn-danger"
+			aria-label="Delete"
+			onclick={() => (confirmDelete = true)}>Delete</button
+		>{/if}
+	<a href="/admin/platforms" class="a-btn a-btn-ghost">Cancel</a>
+	<button type="button" class="a-btn flex-1" disabled={saving || loading} onclick={save}
+		>{saving ? 'Saving…' : id ? 'Save' : 'Add platform'}</button
+	>
+</div>
 
 <ConfirmDialog
 	bind:open={confirmDelete}

@@ -58,15 +58,19 @@
 </div>
 
 <div class="a-card mt-6 !p-0">
-	<div class="flex flex-wrap gap-3 border-b border-[var(--a-line)] p-4">
+	<div class="flex flex-col gap-3 border-b border-[var(--a-line)] p-4 sm:flex-row">
 		<input
-			class="a-input max-w-xs"
+			class="a-input sm:max-w-xs"
 			type="search"
 			placeholder="Search by title…"
 			aria-label="Search movies"
 			bind:value={query}
 		/>
-		<select class="a-input max-w-[14rem]" aria-label="Filter by platform" bind:value={platformId}>
+		<select
+			class="a-input sm:max-w-[14rem]"
+			aria-label="Filter by platform"
+			bind:value={platformId}
+		>
 			<option value="">All platforms</option>
 			{#each platforms as platform (platform.id)}
 				<option value={platform.id}>{platform.name}</option>
@@ -87,7 +91,46 @@
 			</p>
 		</div>
 	{:else}
-		<div class="overflow-x-auto">
+		<!-- phones: one card per movie -->
+		<ul class="divide-y divide-[var(--a-line)] md:hidden" class:opacity-60={loading}>
+			{#each movies as item (item.id)}
+				<li>
+					<a
+						href="/admin/movies/{item.id}"
+						class="a-row flex items-center gap-3 px-4 py-3 active:bg-[var(--a-field)]"
+					>
+						<div class="a-thumb h-16 w-11 shrink-0">
+							{#if item.images?.poster && !brokenPosters[item.id]}
+								<img
+									src={item.images.poster}
+									alt=""
+									loading="lazy"
+									onerror={() => (brokenPosters[item.id] = true)}
+								/>
+							{/if}
+						</div>
+						<div class="min-w-0 flex-1">
+							<p class="truncate font-semibold">{item.title}</p>
+							<p class="truncate text-xs a-muted">
+								{getYear(item.release_date)} · {item.platforms?.map((p) => p.name).join(', ') ||
+									'No platform'}
+							</p>
+							{#if brokenPosters[item.id]}
+								<p class="text-xs font-semibold text-[var(--a-danger)]">⚠ Poster link broken</p>
+							{/if}
+						</div>
+						<div class="shrink-0 text-right">
+							<p class="font-display font-extrabold">{item.rating ?? '–'}</p>
+							<p class="text-xs a-muted">
+								{getYouTubeId(item.trailer_url) ? '▶ trailer' : item.content_rating}
+							</p>
+						</div>
+					</a>
+				</li>
+			{/each}
+		</ul>
+
+		<div class="hidden overflow-x-auto md:block">
 			<table class="a-table" class:opacity-60={loading}>
 				<thead>
 					<tr>

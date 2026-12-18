@@ -12,6 +12,8 @@
 	// Sign-in and the preview frame have their own plain pages; everything else gets the sidebar.
 	const bare = $derived(['/admin/login', '/admin/preview'].includes($page.url.pathname));
 	let ready = $state(false);
+	// On an edit page, phones show the Save bar at the bottom instead of the section tabs.
+	const editing = $derived(/^\/admin\/(movies|platforms)\/[^/]+$/.test($page.url.pathname));
 
 	const nav = [
 		{ href: '/admin/movies', label: 'Movies', icon: '🎬' },
@@ -82,28 +84,50 @@
 			</aside>
 
 			<div class="min-w-0 flex-1">
-				<!-- small screens: the same links in a top bar -->
-				<nav
-					class="sticky top-0 z-20 flex items-center gap-2 overflow-x-auto border-b border-[var(--a-line)] bg-white px-4 py-3 md:hidden"
+				<!-- phones: a slim top bar, and the sections as tabs at the bottom -->
+				<header
+					class="sticky top-0 z-20 flex items-center gap-2 border-b border-[var(--a-line)] bg-white/90 px-4 py-3 backdrop-blur md:hidden"
 				>
-					<span class="mr-2 font-display font-extrabold">FF admin</span>
-					{#each nav as item (item.href)}
-						<a
-							href={item.href}
-							class="rounded-full px-3 py-1.5 text-sm font-semibold {$page.url.pathname.startsWith(
-								item.href
-							)
-								? 'bg-[var(--a-ink)] text-white'
-								: 'text-[var(--a-muted)]'}">{item.label}</a
-						>
-					{/each}
+					<a href="/admin/movies" class="flex items-center gap-2">
+						<span class="font-display text-lg font-extrabold tracking-[-0.03em]">FilmyFlicks</span>
+						<span class="a-chip !px-2 !py-0.5 !text-[11px]">admin</span>
+					</a>
+					<a
+						href="/"
+						class="ml-auto text-sm font-semibold text-[var(--a-muted)]"
+						aria-label="View site">↗ Site</a
+					>
 					<button
 						type="button"
-						class="ml-auto text-sm font-semibold text-[var(--a-muted)]"
+						class="ml-3 text-sm font-semibold text-[var(--a-muted)]"
 						onclick={signOut}>Sign out</button
 					>
-				</nav>
-				<main class="mx-auto max-w-6xl px-4 py-6 sm:px-8 sm:py-8">
+				</header>
+				{#if !editing}
+					<nav
+						class="fixed inset-x-0 bottom-0 z-30 grid grid-cols-3 border-t border-[var(--a-line)] bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+						aria-label="Sections"
+					>
+						{#each nav as item (item.href)}
+							{@const active = $page.url.pathname.startsWith(item.href)}
+							<a
+								href={item.href}
+								class="flex flex-col items-center gap-0.5 py-2.5 text-xs font-semibold transition-colors {active
+									? 'text-[var(--a-ink)]'
+									: 'text-[var(--a-muted)]'}"
+							>
+								<span
+									class="flex h-7 w-12 items-center justify-center rounded-full text-base transition-colors {active
+										? 'bg-[var(--a-ink)] text-white'
+										: ''}"
+									aria-hidden="true">{item.icon}</span
+								>
+								{item.label}
+							</a>
+						{/each}
+					</nav>
+				{/if}
+				<main class="mx-auto max-w-6xl px-4 pb-28 pt-5 sm:px-8 sm:pt-8 md:pb-10">
 					<!-- each page slides in gently -->
 					{#key $page.url.pathname}
 						<div in:fly={{ y: 10, duration: 260, easing: cubicOut }}>

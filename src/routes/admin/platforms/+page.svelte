@@ -47,7 +47,34 @@
 			<p class="mt-3 font-display text-lg font-bold">No platforms found</p>
 		</div>
 	{:else}
-		<table class="a-table">
+		<ul class="divide-y divide-[var(--a-line)] md:hidden">
+			{#each platforms as platform (platform.id)}
+				<li>
+					<a
+						href="/admin/platforms/{platform.id}"
+						class="a-row flex items-center gap-3 px-4 py-3 active:bg-[var(--a-field)]"
+					>
+						<PlatformLogo
+							name={platform.name}
+							logoUrl={platform.logo_url}
+							class="h-11 w-11 shrink-0"
+						/>
+						<div class="min-w-0 flex-1">
+							<p class="font-semibold">{platform.name}</p>
+							<p class="truncate text-xs a-muted">
+								{platform.tags.map((t) => t.name).join(', ') || 'No tags'}
+							</p>
+						</div>
+						<p class="shrink-0 text-right text-xs a-muted">
+							<span class="block font-display text-base font-extrabold text-[var(--a-ink)]"
+								>{platform.movie_count ?? 0}</span
+							>movies
+						</p>
+					</a>
+				</li>
+			{/each}
+		</ul>
+		<table class="a-table hidden md:table">
 			<thead>
 				<tr
 					><th>Platform</th><th>Tags</th><th>Movies</th><th><span class="sr-only">Edit</span></th

@@ -292,7 +292,7 @@
 		<a href="/admin/movies" class="text-sm font-medium a-muted hover:underline">← Movies</a>
 		<h1 class="a-h1 mt-1">{id ? form.title || 'Movie' : 'New movie'}</h1>
 	</div>
-	<div class="flex gap-2">
+	<div class="hidden gap-2 md:flex">
 		{#if id}<button type="button" class="a-btn a-btn-danger" onclick={() => (confirmDelete = true)}
 				>Delete</button
 			>{/if}
@@ -306,7 +306,9 @@
 {#if loading}
 	<p class="mt-16 text-center a-muted">Loading…</p>
 {:else}
-	<div class="a-stagger mt-6 grid gap-5 lg:grid-cols-[minmax(0,1fr)_24rem]">
+	<div
+		class="a-stagger mt-6 grid gap-5 grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_24rem]"
+	>
 		<div class="a-stagger flex min-w-0 flex-col gap-5">
 			<!-- 1 · Basics -->
 			<section class="a-card">
@@ -314,8 +316,8 @@
 					<span class="a-sticker">1</span>
 					<h2 class="a-h2">Basics</h2>
 				</div>
-				<div class="grid gap-4 sm:grid-cols-[1fr_8rem_8rem]">
-					<div>
+				<div class="grid grid-cols-2 gap-4 sm:grid-cols-[1fr_8rem_8rem]">
+					<div class="col-span-2 sm:col-span-1">
 						<label class="a-label" for="title">Title *</label>
 						<input
 							id="title"
@@ -514,7 +516,10 @@
 						<div class="flex flex-col gap-2">
 							{#each form.picture_urls as _, index (index)}
 								{@const url = form.picture_urls[index].trim()}
-								<div class="flex items-center gap-2" transition:slide={{ duration: 200 }}>
+								<div
+									class="flex flex-wrap items-center gap-2 sm:flex-nowrap"
+									transition:slide={{ duration: 200 }}
+								>
 									<div
 										class="a-thumb h-10 w-16 shrink-0 {images.of(url) === 'broken'
 											? 'ring-2 ring-[var(--a-danger)]'
@@ -523,14 +528,14 @@
 										{#if images.of(url) === 'ok'}<img src={url} alt="" />{/if}
 									</div>
 									<input
-										class="a-input"
+										class="a-input min-w-0 flex-1 basis-[calc(100%-4.5rem)] sm:basis-auto"
 										placeholder="https://…"
 										aria-label="Picture {index + 1} link"
 										bind:value={form.picture_urls[index]}
 									/>
 									<button
 										type="button"
-										class="a-btn a-btn-ghost a-btn-sm"
+										class="a-btn a-btn-ghost a-btn-sm ml-auto sm:ml-0"
 										aria-label="Move earlier"
 										disabled={index === 0}
 										onclick={() => movePicture(index, -1)}>↑</button
@@ -608,7 +613,7 @@
 				</div>
 				<!-- a real phone-width page (375px), scaled down to fit the panel -->
 				<div
-					class="mt-3 overflow-hidden rounded-xl bg-[#0a0a0b] transition-[height] duration-300"
+					class="relative mt-3 overflow-hidden rounded-xl bg-[#0a0a0b] transition-[height] duration-300"
 					bind:clientWidth={previewWidth}
 					style="height: {previewHeight * previewScale}px"
 				>
@@ -616,7 +621,7 @@
 						bind:this={frame}
 						title="Preview of how the movie looks on the site"
 						src="/admin/preview"
-						class="origin-top-left border-0"
+						class="absolute left-0 top-0 origin-top-left border-0"
 						style="width: 375px; height: {previewHeight}px; transform: scale({previewScale})"
 					></iframe>
 				</div>
@@ -658,6 +663,22 @@
 		onclose={() => (fullPreview = false)}
 	/>
 {/if}
+
+<!-- phones: the actions stay at the bottom of the screen -->
+<div
+	class="fixed inset-x-0 bottom-0 z-30 flex gap-2 border-t border-[var(--a-line)] bg-white/95 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 backdrop-blur md:hidden"
+>
+	{#if id}<button
+			type="button"
+			class="a-btn a-btn-danger"
+			aria-label="Delete"
+			onclick={() => (confirmDelete = true)}>Delete</button
+		>{/if}
+	<a href="/admin/movies" class="a-btn a-btn-ghost">Cancel</a>
+	<button type="button" class="a-btn flex-1" disabled={saving || loading} onclick={save}
+		>{saving ? 'Saving…' : id ? 'Save' : 'Add movie'}</button
+	>
+</div>
 
 <ConfirmDialog
 	bind:open={confirmDelete}
