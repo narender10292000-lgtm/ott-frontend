@@ -38,7 +38,6 @@
 			<span class="font-display text-2xl font-extrabold tracking-[-0.03em]">FilmyFlicks</span>
 			<span class="a-chip !px-2 !py-0.5 !text-[11px]">admin</span>
 		</div>
-		<p class="mt-2 text-sm a-muted">Sign in to add and edit platforms, movies and tags.</p>
 
 		<label class="a-label mt-7" for="password">Admin password</label>
 		<!-- svelte-ignore a11y_autofocus -->
