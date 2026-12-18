@@ -23,7 +23,16 @@
 	});
 </script>
 
-<svelte:window {onmessage} />
+<!-- a preview never leaves the admin: links inside it do nothing -->
+<svelte:window
+	{onmessage}
+	onclickcapture={(event) => {
+		if ((event.target as HTMLElement).closest('a')) {
+			event.preventDefault();
+			event.stopPropagation();
+		}
+	}}
+/>
 <svelte:head><meta name="robots" content="noindex" /></svelte:head>
 
 <div class="min-h-screen bg-canvas p-3 text-ink">

@@ -22,7 +22,7 @@
 	export let onclose: () => void;
 	export let onprev: (() => void) | null = null;
 	export let onnext: (() => void) | null = null;
-	// In the admin's preview frame: don't take focus away from the form being edited.
+	// Admin previews: no prev/next ticket controls, and don't take focus away from the form.
 	export let preview = false;
 
 	// Images are only shown once they load, so a broken link never takes space and then collapses.
@@ -208,27 +208,29 @@
 	}}
 >
 	<!-- desktop controls -->
-	<div
-		class="hidden items-center justify-between px-8 py-5 font-mono text-label font-semibold uppercase tracking-[0.12em] text-ink-muted sm:flex"
-	>
-		<button
-			type="button"
-			class="hover:text-ink disabled:opacity-30"
-			disabled={!onprev}
-			onclick={goPrev}
+	{#if !preview}
+		<div
+			class="hidden items-center justify-between px-8 py-5 font-mono text-label font-semibold uppercase tracking-[0.12em] text-ink-muted sm:flex"
 		>
-			← Prev ticket
-		</button>
-		<span>{position}</span>
-		<button
-			type="button"
-			class="hover:text-ink disabled:opacity-30"
-			disabled={!onnext}
-			onclick={goNext}
-		>
-			Next ticket →
-		</button>
-	</div>
+			<button
+				type="button"
+				class="hover:text-ink disabled:opacity-30"
+				disabled={!onprev}
+				onclick={goPrev}
+			>
+				← Prev ticket
+			</button>
+			<span>{position}</span>
+			<button
+				type="button"
+				class="hover:text-ink disabled:opacity-30"
+				disabled={!onnext}
+				onclick={goNext}
+			>
+				Next ticket →
+			</button>
+		</div>
+	{/if}
 
 	<div
 		bind:this={scroller}
@@ -631,17 +633,19 @@
 					{/if}
 
 					<!-- phone controls -->
-					<div
-						class="flex justify-between bg-canvas px-5 py-4 font-mono text-label font-semibold uppercase tracking-[0.12em] text-ink-muted sm:hidden"
-					>
-						<button type="button" disabled={!onprev} class="disabled:opacity-30" onclick={goPrev}
-							>← Prev</button
+					{#if !preview}
+						<div
+							class="flex justify-between bg-canvas px-5 py-4 font-mono text-label font-semibold uppercase tracking-[0.12em] text-ink-muted sm:hidden"
 						>
-						<span>{position}</span>
-						<button type="button" disabled={!onnext} class="disabled:opacity-30" onclick={goNext}
-							>Next →</button
-						>
-					</div>
+							<button type="button" disabled={!onprev} class="disabled:opacity-30" onclick={goPrev}
+								>← Prev</button
+							>
+							<span>{position}</span>
+							<button type="button" disabled={!onnext} class="disabled:opacity-30" onclick={goNext}
+								>Next →</button
+							>
+						</div>
+					{/if}
 				</div>
 			{/key}
 		</div>

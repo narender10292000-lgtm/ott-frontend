@@ -220,3 +220,102 @@ textarea.a-input {
 	object-fit: cover;
 	display: block;
 }
+
+/* ── Motion: short and subtle. Turned off for people who ask for reduced motion (app.css). ── */
+@keyframes a-rise {
+	from {
+		opacity: 0;
+		transform: translateY(8px);
+	}
+}
+@keyframes a-fade {
+	from {
+		opacity: 0;
+	}
+}
+@keyframes a-pop {
+	from {
+		opacity: 0;
+		transform: scale(0.85);
+	}
+}
+
+/* Cards rise in one after another when a page opens */
+.a-card {
+	animation: a-rise 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.a-stagger > :nth-child(2) {
+	animation-delay: 50ms;
+}
+.a-stagger > :nth-child(3) {
+	animation-delay: 100ms;
+}
+.a-stagger > :nth-child(4) {
+	animation-delay: 150ms;
+}
+.a-stagger > :nth-child(5) {
+	animation-delay: 200ms;
+}
+
+/* Table rows fade in top to bottom */
+.a-table tbody tr {
+	animation: a-fade 320ms ease-out both;
+}
+.a-table tbody tr:nth-child(2) {
+	animation-delay: 25ms;
+}
+.a-table tbody tr:nth-child(3) {
+	animation-delay: 50ms;
+}
+.a-table tbody tr:nth-child(4) {
+	animation-delay: 75ms;
+}
+.a-table tbody tr:nth-child(5) {
+	animation-delay: 100ms;
+}
+.a-table tbody tr:nth-child(n + 6) {
+	animation-delay: 125ms;
+}
+
+/* Buttons lift a touch on hover */
+.a-btn {
+	transition:
+		transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+		box-shadow 180ms ease,
+		opacity 150ms ease,
+		background-color 150ms ease;
+}
+.a-btn:hover:not(:disabled) {
+	transform: translateY(-1px);
+	box-shadow: 0 6px 14px -8px rgb(0 0 0 / 0.45);
+}
+.a-btn:active:not(:disabled) {
+	transform: translateY(0) scale(0.97);
+	box-shadow: none;
+}
+
+/* New chips pop in */
+.a-chip {
+	animation: a-pop 200ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+	transition:
+		background-color 150ms ease,
+		color 150ms ease,
+		transform 150ms ease;
+}
+button.a-chip:hover {
+	transform: translateY(-1px);
+}
+
+/* Section stickers straighten up when you work in that section */
+.a-sticker {
+	transition: transform 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.a-card:hover .a-sticker,
+.a-card:focus-within .a-sticker {
+	transform: rotate(0deg) scale(1.08);
+}
+
+/* Pictures fade in once they load */
+.a-thumb img {
+	animation: a-fade 300ms ease-out both;
+}

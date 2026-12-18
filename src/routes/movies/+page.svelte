@@ -31,6 +31,8 @@
 	let totalPages = data.pagination?.total_pages ?? 1;
 	let totalCount = data.pagination?.total_count ?? movies.length;
 	let isLoadingMore = false;
+	// True while a new language or sort is loading; the list dims instead of jumping.
+	let refreshing = false;
 	let request = 0;
 	let sentinel: HTMLDivElement | undefined;
 
@@ -46,6 +48,7 @@
 	const fetchPage = async (nextPage: number) => {
 		const current = ++request;
 		isLoadingMore = true;
+		refreshing = nextPage === 1;
 		try {
 			const response = await appService.movieService.getMoviesByOTT(platformId, {
 				page: nextPage,
@@ -61,7 +64,7 @@
 			console.error('Error fetching movies', error);
 			toast.error('Could not load more movies. Please try again.');
 		} finally {
-			if (current === request) isLoadingMore = false;
+			if (current === request) isLoadingMore = refreshing = false;
 		}
 	};
 
@@ -193,7 +196,13 @@
 	{/if}
 
 	<!-- tickets -->
-	<section class="mt-6 grid gap-5 lg:grid-cols-2" aria-label="Movies">
+	<section
+		class="mt-6 grid gap-5 transition-opacity duration-300 lg:grid-cols-2 {refreshing
+			? 'opacity-50'
+			: ''}"
+		aria-label="Movies"
+		aria-busy={refreshing}
+	>
 		{#each filteredMovies as movie, index (movie.id)}
 			<button
 				type="button"

@@ -117,7 +117,7 @@
 {#if loading}
 	<p class="mt-16 text-center a-muted">Loading…</p>
 {:else}
-	<div class="mt-6 grid gap-5 lg:grid-cols-[minmax(0,1fr)_24rem]">
+	<div class="a-stagger mt-6 grid gap-5 lg:grid-cols-[minmax(0,1fr)_24rem]">
 		<section class="a-card">
 			<div class="mb-4 flex items-center gap-2.5">
 				<span class="a-sticker">1</span>
@@ -158,7 +158,15 @@
 		<section class="a-card">
 			<h2 class="a-h2">Live preview</h2>
 			<p class="mt-1 text-xs a-muted">The platform's ticket on the home page</p>
-			<div class="mt-3 rounded-xl bg-[#0a0a0b] p-4">
+			<!-- the preview shows the ticket only; clicking it doesn't open the site -->
+			<div
+				class="mt-3 rounded-xl bg-[#0a0a0b] p-4"
+				role="presentation"
+				onclickcapture={(event) => {
+					event.preventDefault();
+					event.stopPropagation();
+				}}
+			>
 				<OttCard platform={preview} index={0} featured still />
 			</div>
 			{#if id}<p class="mt-3 text-sm a-muted">

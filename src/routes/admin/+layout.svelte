@@ -1,5 +1,7 @@
 <script lang="ts">
 	import '$lib/admin/admin.css';
+	import { fly } from 'svelte/transition';
+	import { cubicOut } from 'svelte/easing';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';
 	import { adminApi } from '$lib/admin/api';
@@ -102,7 +104,12 @@
 					>
 				</nav>
 				<main class="mx-auto max-w-6xl px-4 py-6 sm:px-8 sm:py-8">
-					{@render children()}
+					<!-- each page slides in gently -->
+					{#key $page.url.pathname}
+						<div in:fly={{ y: 10, duration: 260, easing: cubicOut }}>
+							{@render children()}
+						</div>
+					{/key}
 				</main>
 			</div>
 		</div>

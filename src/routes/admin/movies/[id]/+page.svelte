@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';
+	import { slide } from 'svelte/transition';
 	import { toast } from 'svelte-sonner';
 	import { getYouTubeId, type movie } from '$lib';
 	import MovieDetailPopup from '$lib/components/MovieDetailPopup.svelte';
@@ -305,8 +306,8 @@
 {#if loading}
 	<p class="mt-16 text-center a-muted">Loading…</p>
 {:else}
-	<div class="mt-6 grid gap-5 lg:grid-cols-[minmax(0,1fr)_24rem]">
-		<div class="flex min-w-0 flex-col gap-5">
+	<div class="a-stagger mt-6 grid gap-5 lg:grid-cols-[minmax(0,1fr)_24rem]">
+		<div class="a-stagger flex min-w-0 flex-col gap-5">
 			<!-- 1 · Basics -->
 			<section class="a-card">
 				<div class="mb-4 flex items-center gap-2.5">
@@ -373,7 +374,7 @@
 				</div>
 			</section>
 
-			<div class="grid gap-5 xl:grid-cols-2">
+			<div class="a-stagger grid gap-5 xl:grid-cols-2">
 				<!-- 2 · Dates & where to watch -->
 				<section class="a-card">
 					<div class="mb-4 flex items-center gap-2.5">
@@ -513,7 +514,7 @@
 						<div class="flex flex-col gap-2">
 							{#each form.picture_urls as _, index (index)}
 								{@const url = form.picture_urls[index].trim()}
-								<div class="flex items-center gap-2">
+								<div class="flex items-center gap-2" transition:slide={{ duration: 200 }}>
 									<div
 										class="a-thumb h-10 w-16 shrink-0 {images.of(url) === 'broken'
 											? 'ring-2 ring-[var(--a-danger)]'
@@ -576,7 +577,7 @@
 		</div>
 
 		<!-- Live preview and tags -->
-		<div class="flex flex-col gap-5 lg:sticky lg:top-6 lg:self-start">
+		<div class="a-stagger flex flex-col gap-5 lg:sticky lg:top-6 lg:self-start">
 			<section class="a-card">
 				<div class="flex items-center justify-between">
 					<h2 class="a-h2">Live preview</h2>
@@ -653,6 +654,7 @@
 		movie={previewMovie}
 		ott={firstPlatform?.name ?? null}
 		logoUrl={firstPlatform?.logo_url}
+		preview
 		onclose={() => (fullPreview = false)}
 	/>
 {/if}

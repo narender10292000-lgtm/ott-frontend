@@ -3,6 +3,7 @@
 	import Header from '$lib/components/Header.svelte';
 	import { navigating, page } from '$app/stores';
 	import { Toaster } from 'svelte-sonner';
+	import { fade } from 'svelte/transition';
 
 	// The admin has its own layout, without the public header and footer.
 	$: isAdmin = $page.url.pathname.startsWith('/admin');
@@ -24,9 +25,12 @@
 		<Header />
 	{/if}
 
-	<div class={isAdmin ? '' : 'flex-1'}>
-		<slot />
-	</div>
+	<!-- public pages fade in softly when you move between them -->
+	{#key isAdmin ? 'admin' : $page.url.pathname}
+		<div class={isAdmin ? '' : 'flex-1'} in:fade={{ duration: isAdmin ? 0 : 220 }}>
+			<slot />
+		</div>
+	{/key}
 
 	{#if !isAdmin}
 		<footer class="border-t border-line py-8">
