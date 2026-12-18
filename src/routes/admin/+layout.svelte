@@ -53,8 +53,9 @@
 			<aside
 				class="sticky top-0 hidden h-screen w-60 shrink-0 flex-col gap-1 border-r border-[var(--a-line)] bg-white px-4 py-6 md:flex"
 			>
-				<a href="/admin/movies" class="mb-6 flex items-center gap-2 px-2">
-					<span class="font-display text-xl font-extrabold tracking-[-0.03em]">FilmyFlicks</span>
+				<a href="/admin/movies" class="mb-6 flex items-center gap-2 px-1">
+					<img src="/brand/filmyflicks-icon.png" alt="" class="h-9 w-9 object-contain" />
+					<span class="a-wordmark text-xl">FilmyFlicks</span>
 					<span class="a-chip !px-2 !py-0.5 !text-[11px]">admin</span>
 				</a>
 				{#each nav as item (item.href)}
@@ -62,7 +63,7 @@
 					<a
 						href={item.href}
 						class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-semibold transition-colors {active
-							? 'bg-[var(--a-ink)] text-white'
+							? 'a-nav-active'
 							: 'text-[var(--a-muted)] hover:bg-[var(--a-soft)] hover:text-[var(--a-ink)]'}"
 					>
 						<span class="w-5 text-center" aria-hidden="true">{item.icon}</span>
@@ -89,7 +90,8 @@
 					class="sticky top-0 z-20 flex items-center gap-2 border-b border-[var(--a-line)] bg-white/90 px-4 py-3 backdrop-blur md:hidden"
 				>
 					<a href="/admin/movies" class="flex items-center gap-2">
-						<span class="font-display text-lg font-extrabold tracking-[-0.03em]">FilmyFlicks</span>
+						<img src="/brand/filmyflicks-icon.png" alt="" class="h-7 w-7 object-contain" />
+						<span class="a-wordmark text-lg">FilmyFlicks</span>
 						<span class="a-chip !px-2 !py-0.5 !text-[11px]">admin</span>
 					</a>
 					<a
@@ -113,12 +115,12 @@
 							<a
 								href={item.href}
 								class="flex flex-col items-center gap-0.5 py-2.5 text-xs font-semibold transition-colors {active
-									? 'text-[var(--a-ink)]'
+									? 'text-[var(--a-purple)]'
 									: 'text-[var(--a-muted)]'}"
 							>
 								<span
 									class="flex h-7 w-12 items-center justify-center rounded-full text-base transition-colors {active
-										? 'bg-[var(--a-ink)] text-white'
+										? 'a-tab-active'
 										: ''}"
 									aria-hidden="true">{item.icon}</span
 								>

@@ -380,7 +380,7 @@
 				<!-- 2 · Dates & where to watch -->
 				<section class="a-card">
 					<div class="mb-4 flex items-center gap-2.5">
-						<span class="a-sticker tilt-right">2</span>
+						<span class="a-sticker s-red tilt-right">2</span>
 						<h2 class="a-h2">Dates & where to watch</h2>
 					</div>
 					<div class="grid grid-cols-2 gap-4">
@@ -413,7 +413,7 @@
 							{@const on = form.platform_ids.includes(platform.id)}
 							<button
 								type="button"
-								class="a-chip {on ? '' : 'a-chip-off'}"
+								class="a-chip {on ? 'a-chip-on' : 'a-chip-off'}"
 								aria-pressed={on}
 								onclick={() => togglePlatform(platform.id)}
 								>{on ? '✓ ' : '＋ '}{platform.name}</button
@@ -426,7 +426,7 @@
 				<!-- 3 · People -->
 				<section class="a-card">
 					<div class="mb-4 flex items-center gap-2.5">
-						<span class="a-sticker">3</span>
+						<span class="a-sticker s-purple">3</span>
 						<h2 class="a-h2">People</h2>
 					</div>
 					<div class="grid grid-cols-2 gap-4">
@@ -477,7 +477,7 @@
 			<!-- 4 · Pictures & trailer -->
 			<section class="a-card">
 				<div class="mb-4 flex items-center gap-2.5">
-					<span class="a-sticker tilt-right">4</span>
+					<span class="a-sticker s-blue tilt-right">4</span>
 					<h2 class="a-h2">Pictures & trailer</h2>
 				</div>
 				<div class="grid gap-5 sm:grid-cols-[7rem_1fr]">
@@ -560,7 +560,7 @@
 						</div>
 						<button
 							type="button"
-							class="mt-2 w-full rounded-xl border-2 border-dashed border-[var(--a-ink)] bg-[var(--a-soft)] px-4 py-3 text-sm font-bold disabled:opacity-40"
+							class="mt-2 w-full rounded-xl border-2 border-dashed border-[var(--a-purple)] bg-[#f6e7f6] text-[var(--a-purple)] px-4 py-3 text-sm font-bold disabled:opacity-40"
 							disabled={form.picture_urls.length >= MAX_PICTURES}
 							onclick={() => (form.picture_urls = [...form.picture_urls, ''])}
 							>＋ Add picture</button

@@ -1,19 +1,35 @@
 /*
- * Admin look ("Studio", black accent): warm off-white canvas, white rounded cards, black
- * accents, with small playful touches (tilted number stickers, pill buttons).
- * Everything is scoped under .admin so the public ticket design is untouched.
+ * Admin look: the FilmyFlicks logo colors (popcorn orange, red, purple, blue) on a warm
+ * cream canvas with white rounded cards, plus small playful touches (tilted number
+ * stickers, pill buttons). Scoped under .admin so the public ticket design is untouched.
  */
 .admin {
-	--a-bg: #f6f4ef;
+	/* Logo colors */
+	--a-orange: #f86b1a;
+	--a-red: #e6032f;
+	--a-magenta: #aa0463;
+	--a-purple: #820b85;
+	--a-blue: #027af1;
+	--a-yellow: #ffc234;
+	/* The wordmark's red → purple → blue */
+	--a-grad: linear-gradient(100deg, var(--a-red) 0%, var(--a-purple) 52%, var(--a-blue) 100%);
+	--a-grad-soft: linear-gradient(
+		100deg,
+		rgb(230 3 47 / 0.1),
+		rgb(130 11 133 / 0.1),
+		rgb(2 122 241 / 0.1)
+	);
+
+	--a-bg: #fff8f1;
 	--a-panel: #ffffff;
-	--a-ink: #16151a;
-	--a-muted: #7a7770;
-	--a-line: #e7e3da;
-	--a-soft: #ece9e2;
-	--a-field: #faf9f6;
-	--a-danger: #c2352b;
-	--a-ok: #1f8a4c;
-	--a-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px -12px rgb(30 20 10 / 0.18);
+	--a-ink: #1b1222;
+	--a-muted: #7b7282;
+	--a-line: #f0e6df;
+	--a-soft: #f8efe9;
+	--a-field: #fffbf8;
+	--a-danger: #d0193b;
+	--a-ok: #1b8a4b;
+	--a-shadow: 0 1px 2px rgb(60 10 40 / 0.05), 0 10px 28px -14px rgb(130 11 133 / 0.25);
 	min-height: 100vh;
 	background: var(--a-bg);
 	color: var(--a-ink);
@@ -21,12 +37,23 @@
 	color-scheme: light;
 }
 .admin ::selection {
-	background: var(--a-ink);
+	background: var(--a-purple);
 	color: #fff;
 }
 .admin :focus-visible {
-	outline: 2px solid var(--a-ink);
+	outline: 2px solid var(--a-purple);
 	outline-offset: 2px;
+}
+
+/* "FilmyFlicks" in the logo's gradient */
+.a-wordmark {
+	background: var(--a-grad);
+	-webkit-background-clip: text;
+	background-clip: text;
+	color: transparent;
+	font-family: var(--font-display);
+	font-weight: 800;
+	letter-spacing: -0.03em;
 }
 
 .a-card {
@@ -69,8 +96,8 @@
 }
 .a-input:focus {
 	outline: none;
-	border-color: var(--a-ink);
-	box-shadow: 0 0 0 3px rgb(22 21 26 / 0.08);
+	border-color: var(--a-purple);
+	box-shadow: 0 0 0 3px rgb(130 11 133 / 0.12);
 }
 .a-input[aria-invalid='true'] {
 	border-color: var(--a-danger);
@@ -98,7 +125,8 @@ textarea.a-input {
 	gap: 6px;
 	padding: 10px 18px;
 	border-radius: 999px;
-	background: var(--a-ink);
+	background: var(--a-grad);
+	background-size: 140% 100%;
 	color: #fff;
 	font-size: 14px;
 	font-weight: 700;
@@ -119,6 +147,7 @@ textarea.a-input {
 }
 .a-btn-ghost {
 	background: transparent;
+	background-size: auto;
 	color: var(--a-ink);
 	border: 1px solid var(--a-line);
 }
@@ -128,6 +157,7 @@ textarea.a-input {
 }
 .a-btn-danger {
 	background: transparent;
+	background-size: auto;
 	color: var(--a-danger);
 	border: 1px solid var(--a-line);
 }
@@ -146,10 +176,14 @@ textarea.a-input {
 	gap: 6px;
 	padding: 5px 11px;
 	border-radius: 999px;
-	background: var(--a-ink);
-	color: #fff;
+	background: #f6e7f6;
+	color: var(--a-purple);
 	font-size: 13px;
 	font-weight: 600;
+}
+.a-chip-on {
+	background: var(--a-grad);
+	color: #fff;
 }
 .a-chip-off {
 	background: var(--a-soft);
@@ -171,10 +205,20 @@ textarea.a-input {
 	height: 26px;
 	padding: 0 6px;
 	border-radius: 8px;
-	background: var(--a-ink);
+	background: var(--a-orange);
 	color: #fff;
 	font: 800 13px var(--font-display);
 	transform: rotate(-6deg);
+	box-shadow: 0 4px 10px -4px currentColor;
+}
+.a-sticker.s-red {
+	background: var(--a-red);
+}
+.a-sticker.s-purple {
+	background: var(--a-purple);
+}
+.a-sticker.s-blue {
+	background: var(--a-blue);
 }
 .a-sticker.tilt-right {
 	transform: rotate(5deg);
@@ -202,7 +246,7 @@ textarea.a-input {
 	transition: background 120ms ease;
 }
 .a-table tbody tr:hover {
-	background: var(--a-field);
+	background: #fff3ea;
 }
 .a-table tbody tr:last-child td {
 	border-bottom: none;
@@ -367,4 +411,15 @@ button.a-chip:hover {
 
 .a-row {
 	transition: background-color 120ms ease;
+}
+
+/* Sidebar and bottom tabs: the current section gets the logo's soft gradient */
+.a-nav-active {
+	background: var(--a-grad-soft);
+	color: var(--a-purple);
+	box-shadow: inset 3px 0 0 var(--a-purple);
+}
+.a-tab-active {
+	background: var(--a-grad);
+	color: #fff;
 }
