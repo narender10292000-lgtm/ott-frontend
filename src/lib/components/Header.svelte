@@ -1,45 +1,34 @@
 <script lang="ts">
-	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';
-	import Icon from './Icon.svelte';
-
-	const ottNames: Record<string, string> = {
-		netflix: 'Netflix',
-		prime: 'Prime Video',
-		'jio-hotstar': 'JioHotstar',
-		'disney-hotstar': 'Hotstar',
-		sonyliv: 'Sony LIV',
-		zee5: 'ZEE5',
-		'apple-tv': 'Apple TV+',
-		aha: 'Aha'
-	};
 
 	$: ott = $page.url.searchParams.get('ott');
-	$: ottLabel = ott ? (ottNames[ott] ?? ott) : null;
+	$: isHome = $page.url.pathname === '/';
 </script>
 
-<header
-	class="fixed left-0 right-0 top-0 z-50 border-b border-white/[0.06] bg-[#0b0b10]/30 px-4 py-3 backdrop-blur-sm sm:px-6 lg:px-12"
->
-	<div class="mx-auto flex items-center justify-between">
-		<button
-			class="flex items-center gap-3"
-			onclick={() => {
-				goto('/');
-			}}
+<header class="sticky top-0 z-40 border-b border-line bg-canvas/85 backdrop-blur-xl">
+	<div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5 sm:px-8 lg:px-12">
+		<a
+			href="/"
+			class="font-display text-[1.25rem] font-extrabold tracking-[-0.03em]"
+			aria-label="FilmyFlicks home"
 		>
-			<img src="/logo.png" alt="logo" class="h-8 md:h-10 w-auto cursor-pointer object-contain" />
-		</button>
+			FilmyFlicks
+		</a>
 
-		{#if ott && ottLabel}
-			<div class="flex items-center gap-2">
-				<!-- <img src="/{ott}.png" alt={ottLabel} class="h-5 w-5 object-contain opacity-70" /> -->
-				<span class="text-[11px] capitalize font-medium text-white/40">{ottLabel}</span>
-			</div>
+		{#if isHome}
+			<p
+				class="hidden font-mono text-label font-semibold uppercase tracking-[0.12em] text-ink-muted sm:block"
+			>
+				Box office open
+			</p>
 		{:else}
-			<button type="button" aria-label="Menu" class="flex items-center justify-center">
-				<img src="/images/hamburger.svg" alt="menu" class="h-5 w-5 opacity-70" />
-			</button>
+			<nav class="flex min-w-0 items-center gap-3 text-small" aria-label="Breadcrumb">
+				<a href="/" class="text-ink-muted transition-colors hover:text-ink">← All screens</a>
+				{#if ott}
+					<span class="hidden text-ink-faint sm:inline" aria-hidden="true">/</span>
+					<span class="hidden truncate font-semibold sm:inline" aria-current="page">{ott}</span>
+				{/if}
+			</nav>
 		{/if}
 	</div>
 </header>

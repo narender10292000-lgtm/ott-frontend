@@ -1,18 +1,65 @@
 <script>
 	import '../app.css';
 	import Header from '$lib/components/Header.svelte';
+	import { navigating, page } from '$app/stores';
 	import { Toaster } from 'svelte-sonner';
+	import { fade } from 'svelte/transition';
+
+	// The admin has its own layout, without the public header and footer.
+	$: isAdmin = $page.url.pathname.startsWith('/admin');
 </script>
 
-<div class="relative min-h-screen bg-[#0b0b10] text-white">
-	<div
-		class="pointer-events-none fixed inset-0 bg-[radial-gradient(circle_at_14%_10%,rgba(232,161,69,0.22)_0%,transparent_34%),radial-gradient(circle_at_85%_16%,rgba(94,154,255,0.18)_0%,transparent_36%),radial-gradient(circle_at_50%_100%,rgba(255,88,130,0.14)_0%,transparent_40%),linear-gradient(160deg,#12121a_0%,#0f1016_46%,#08090d_100%)]"
-	></div>
+<div class={isAdmin ? '' : 'flex min-h-screen flex-col bg-canvas text-ink'}>
+	{#if $navigating && !isAdmin}
+		<!-- a ticket "printing" while the next page loads -->
+		<div
+			class="fixed inset-x-0 top-0 z-[60] h-0.5 overflow-hidden"
+			role="progressbar"
+			aria-label="Loading"
+		>
+			<div class="printing h-full w-1/3 bg-paper"></div>
+		</div>
+	{/if}
 
-	<Header />
+	{#if !isAdmin}
+		<Header />
+	{/if}
 
-	<div class="pt-[60px]">
-		<slot />
-	</div>
+	<!-- public pages fade in softly when you move between them -->
+	{#key isAdmin ? 'admin' : $page.url.pathname}
+		<div class={isAdmin ? '' : 'flex-1'} in:fade={{ duration: isAdmin ? 0 : 220 }}>
+			<slot />
+		</div>
+	{/key}
+
+	{#if !isAdmin}
+		<footer class="border-t border-line py-8">
+			<div
+				class="mx-auto flex max-w-7xl flex-col gap-2 px-5 font-mono sm:px-8 lg:px-12 text-label uppercase tracking-[0.12em] text-ink-faint sm:flex-row sm:items-center sm:justify-between"
+			>
+				<p>
+					<span
+						class="font-display text-small font-extrabold normal-case tracking-tight text-ink-muted"
+						>FilmyFlicks</span
+					> · A movie guide for streaming
+				</p>
+				<p>Trailers play from YouTube · we don't stream movies</p>
+			</div>
+		</footer>
+	{/if}
 </div>
-<Toaster richColors position="bottom-right" />
+<Toaster theme={isAdmin ? 'light' : 'dark'} position="bottom-right" />
+
+<style>
+	.printing {
+		animation: printing 1.1s var(--ease-out) infinite;
+	}
+	@keyframes printing {
+		from {
+			transform: translateX(-100%);
+		}
+		to {
+			transform: translateX(300%);
+		}
+	}
+</style>

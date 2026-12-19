@@ -1,3 +1,162 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/*
+ * "Admit One" design tokens. Colors are "R G B" channels so Tailwind can add opacity
+ * (bg-paper/80). tailwind.config.js maps them to class names; use those instead of hex values.
+ * The site is black and white: dark tickets at rest, off-white "paper" for the one in focus.
+ */
+@layer base {
+	:root {
+		/* Page and lines */
+		--color-canvas: 10 10 11;
+		--color-line: 31 31 35;
+
+		/* Dark ticket: a soft top-to-bottom sheen, a hairline edge and a drop shadow, so tickets
+		   sit above the page instead of blending into it */
+		--color-ticket: 24 24 27;
+		--color-ticket-top: 32 32 36;
+		--color-ticket-edge: 44 44 49;
+		--color-ticket-line: 52 52 58;
+
+		/* Paper ticket (hover, selected, details) */
+		--color-paper: 242 241 238;
+		--color-paper-line: 201 199 194;
+		--color-paper-muted: 119 117 111;
+
+		/* Text on the dark page */
+		--color-ink: 242 242 242;
+		--color-ink-muted: 141 141 147;
+		--color-ink-faint: 98 98 106;
+
+		/* Text on paper */
+		--color-on-paper: 10 10 11;
+
+		/* Type: a tight display face for titles, Inter for reading, mono for ticket labels */
+		--font-display: 'Inter Tight', 'Inter', ui-sans-serif, system-ui, sans-serif;
+		--font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+		--font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+		/* Type scale (fluid between phone and desktop) */
+		--text-hero: clamp(3.5rem, 2rem + 7.5vw, 8rem);
+		--text-display: clamp(2.75rem, 1.6rem + 5vw, 5.5rem);
+		--text-title: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+		--text-body: 1rem;
+		--text-small: 0.875rem;
+		--text-label: 0.6875rem;
+
+		/* Shape, depth, motion */
+		--radius-ticket: 0.875rem;
+		--radius-pass: 1.25rem;
+		--shadow-lift: 0 30px 50px -12px rgb(0 0 0 / 0.8);
+		--shadow-ticket:
+			inset 0 0 0 1px rgb(var(--color-ticket-edge)), inset 0 1px 0 rgb(255 255 255 / 0.1),
+			0 14px 30px -12px rgb(0 0 0), 0 2px 6px rgb(0 0 0 / 0.5);
+		--ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+		color-scheme: dark;
+	}
+
+	html {
+		background: rgb(var(--color-canvas));
+		color: rgb(var(--color-ink));
+		font-family: var(--font-sans);
+		font-size: 100%;
+		line-height: 1.5;
+		-webkit-font-smoothing: antialiased;
+		-moz-osx-font-smoothing: grayscale;
+		text-rendering: optimizeLegibility;
+	}
+
+	::selection {
+		background: rgb(var(--color-paper));
+		color: rgb(var(--color-on-paper));
+	}
+
+	:focus-visible {
+		outline: 2px solid rgb(var(--color-ink));
+		outline-offset: 3px;
+	}
+}
+
+@layer components {
+	/* Small uppercase mono label, like the print on a ticket */
+	.ticket-label {
+		@apply font-mono text-label font-semibold uppercase tracking-[0.14em];
+	}
+
+	/* Rubber-stamp tag */
+	.stamp {
+		@apply inline-block rotate-[-3deg] rounded border-[1.5px] border-current px-2 py-0.5 font-mono text-[0.625rem] font-bold uppercase tracking-[0.12em] opacity-75;
+	}
+
+	/* Base ticket: a stub and a main part split by a dashed tear line with punched holes */
+	.ticket {
+		@apply relative flex rounded-ticket bg-ticket text-ink;
+		background-image: linear-gradient(
+			180deg,
+			rgb(var(--color-ticket-top)),
+			rgb(var(--color-ticket))
+		);
+		box-shadow: var(--shadow-ticket);
+	}
+	/* Paper tickets (selected, lit, or hovered) drop the dark sheen */
+	.ticket-paper,
+	.ticket.is-lit {
+		background-image: none;
+	}
+	@media (hover: hover) {
+		.ticket.group:hover {
+			background-image: none;
+		}
+	}
+	.ticket-paper {
+		@apply bg-paper text-on-paper;
+	}
+	.ticket-stub {
+		@apply relative flex shrink-0 flex-col justify-between border-r-2 border-dashed border-ticket-line;
+	}
+	.ticket-paper .ticket-stub {
+		@apply border-paper-line;
+	}
+	/* the punched holes sit above anything in the stub (like a poster), so they cut into it */
+	.ticket-stub::before,
+	.ticket-stub::after {
+		content: '';
+		z-index: 1;
+		@apply absolute -right-[11px] h-5 w-5 rounded-full bg-canvas;
+	}
+	.ticket-stub::before {
+		top: -10px;
+	}
+	.ticket-stub::after {
+		bottom: -10px;
+	}
+
+	/* Dashed filter / sort buttons */
+	.ticket-toggle {
+		@apply whitespace-nowrap rounded-lg border-[1.5px] border-dashed border-ticket-line px-3.5 py-2 text-small font-semibold text-ink-muted transition-colors duration-200 hover:border-ink-faint hover:text-ink;
+	}
+	.ticket-toggle[aria-pressed='true'] {
+		@apply border-paper bg-paper text-on-paper;
+	}
+}
+
+@layer utilities {
+	.no-scrollbar {
+		scrollbar-width: none;
+	}
+	.no-scrollbar::-webkit-scrollbar {
+		display: none;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		transition-duration: 0.01ms !important;
+	}
+}

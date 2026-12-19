@@ -1,81 +1,81 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { getLocalPlatformLogo, type platform as Platform } from '$lib';
+	import type { platform as Platform } from '$lib';
+	import { spotlight } from '$lib/actions/spotlight';
+	import Barcode from './Barcode.svelte';
+	import PlatformLogo from './PlatformLogo.svelte';
 
-	let { platform }: { platform: Platform } = $props();
+	// A platform as an "admit one" ticket. Dark at rest; lifts and turns to paper when lit
+	// (hovered, or crossing the middle of the screen on touch devices). Clicking tears the stub
+	// off, then opens the platform. `featured` keeps it lit, `static` turns off the spotlight.
+	let {
+		platform,
+		index = 0,
+		featured = false,
+		still = false
+	}: { platform: Platform; index?: number; featured?: boolean; still?: boolean } = $props();
 
-	let logoFailed = $state(false);
-	const localLogo = $derived(getLocalPlatformLogo(platform.name));
-	const logoSrc = $derived(logoFailed || !platform.logo_url ? localLogo : platform.logo_url);
+	let isTorn = $state(false);
+	const href = $derived(`/movies?ott=${encodeURIComponent(platform.name)}&id=${platform.id}`);
+	const screen = $derived(String(index + 1).padStart(2, '0'));
 
-	const handleLogoError = () => {
-		logoFailed = true;
+	const open = (event: MouseEvent) => {
+		if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
+		event.preventDefault();
+		const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		isTorn = true;
+		setTimeout(() => goto(href), reduceMotion ? 0 : 320);
 	};
 </script>
 
-<button
-	class="group relative aspect-square w-full overflow-hidden rounded-2xl border border-[#222232] bg-[#0e0e16] transition-all duration-300 hover:-translate-y-1 hover:border-[#e8a145]/40 hover:shadow-[0_20px_48px_rgba(0,0,0,0.6),inset_0_0_0_1px_rgba(232,161,69,0.12)]"
-	onclick={() => goto(`/movies?ott=${encodeURIComponent(platform.name)}&id=${platform.id}`)}
+<a
+	{href}
+	onclick={open}
+	use:spotlight={!still}
+	class="ticket group h-44 transition duration-500 ease-out active:scale-[0.98] lit:-translate-y-2 lit:rotate-[-1.2deg] lit:bg-paper lit:text-on-paper lit:shadow-lift sm:h-48"
+	class:is-lit={featured}
+	class:is-torn={isTorn}
+	aria-label="Browse movies on {platform.name}"
 >
-	<!-- top edge highlight -->
 	<div
-		class="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/[0.20] to-transparent"
-	></div>
-
-	<!-- always-on faint glow, brightens on hover -->
-	<div
-		class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgba(232,161,69,0.15),transparent_65%)] opacity-80 transition-opacity duration-500 group-hover:opacity-100"
-	></div>
-
-	<!-- shimmer sweep on hover -->
-	<div class="shimmer pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100"></div>
-
-	<!-- logo -->
-	<div
-		class="absolute inset-0 flex items-center justify-center px-5 pb-6 pt-2 sm:px-8 sm:pb-10 sm:pt-4"
+		class="ticket-stub stub w-[6.5rem] items-center py-4 transition-transform duration-300 ease-out group-lit:border-paper-line sm:w-32"
 	>
-		<img
-			src={logoSrc}
-			alt="{platform.name} logo"
-			onerror={handleLogoError}
-			loading="lazy"
-			decoding="async"
-			class="max-h-full max-w-full object-contain transition-transform duration-500 group-hover:scale-105"
+		<PlatformLogo
+			name={platform.name}
+			logoUrl={platform.logo_url}
+			class="h-[3.75rem] w-[3.75rem] sm:h-[4.5rem] sm:w-[4.5rem]"
 		/>
+		<span class="ticket-label text-ink-faint group-lit:text-paper-muted">Scr {screen}</span>
 	</div>
 
-	<!-- tags -->
-	<div class="absolute bottom-0 right-0 p-3">
-		<div class="flex flex-wrap gap-1.5">
-			{#each platform.tags as tag}
-				<span
-					class="rounded-full bg-white/[0.08] px-1.5 py-[2px] text-[8px] font-semibold uppercase tracking-[0.08em] text-white/55 backdrop-blur-sm sm:px-2.5 sm:py-[3px] sm:text-[12px] sm:tracking-[0.1em]"
-				>
-					{tag.name}
-				</span>
-			{/each}
+	<div class="flex min-w-0 flex-1 flex-col px-5 py-4">
+		<p class="ticket-label truncate text-ink-faint group-lit:text-paper-muted">
+			Admit one · streaming
+		</p>
+		<h3 class="mt-2 line-clamp-2 font-display text-title font-extrabold">{platform.name}</h3>
+		{#if platform.tags?.length}
+			<div class="mt-3 flex flex-wrap gap-1.5">
+				{#each platform.tags as tag (tag.id)}
+					<span class="stamp">{tag.name}</span>
+				{/each}
+			</div>
+		{/if}
+		<div class="mt-auto flex items-end justify-between gap-3">
+			<span class="whitespace-nowrap text-small font-semibold">
+				<span class="group-lit:hidden">Browse →</span>
+				<span class="hidden group-lit:inline">Enter →</span>
+			</span>
+			<Barcode seed={platform.id} bars={24} class="opacity-40 group-lit:opacity-90" />
 		</div>
 	</div>
-</button>
+</a>
 
 <style>
-	.shimmer::after {
-		content: '';
-		position: absolute;
-		inset: 0;
-		background: linear-gradient(
-			108deg,
-			transparent 38%,
-			rgba(255, 255, 255, 0.05) 50%,
-			transparent 62%
-		);
-		transform: translateX(-100%);
-		animation: shimmer-sweep 0.65s ease forwards;
-	}
-
-	@keyframes shimmer-sweep {
-		to {
-			transform: translateX(150%);
-		}
+	.is-torn .stub {
+		transform: translate(-14px, 10px) rotate(-14deg);
+		opacity: 0;
+		transition:
+			transform 320ms var(--ease-out),
+			opacity 320ms ease;
 	}
 </style>

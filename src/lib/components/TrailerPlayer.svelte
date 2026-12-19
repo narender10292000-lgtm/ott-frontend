@@ -48,10 +48,22 @@
 </script>
 
 <script lang="ts">
-	import { onDestroy, tick } from 'svelte';
+	import { onDestroy, onMount, tick } from 'svelte';
 	import { getYouTubeId } from '$lib';
 
-	let { trailerUrl, title }: { trailerUrl: string | null; title: string } = $props();
+	let {
+		trailerUrl,
+		title,
+		autostart = false,
+		onended
+	}: {
+		trailerUrl: string | null;
+		title: string;
+		/** Start playing as soon as the player appears, instead of waiting for a click. */
+		autostart?: boolean;
+		/** Called when the trailer finishes. */
+		onended?: () => void;
+	} = $props();
 
 	const videoId = $derived(getYouTubeId(trailerUrl));
 	const thumbnail = $derived(`https://img.youtube.com/vi/${videoId}/hqdefault.jpg`);
@@ -125,8 +137,10 @@
 			},
 			events: {
 				onStateChange: ({ data }) => {
-					if (data === PLAYER_ENDED) resetPlayer();
-					else if (data === PLAYER_PAUSED) isPaused = true;
+					if (data === PLAYER_ENDED) {
+						resetPlayer();
+						onended?.();
+					} else if (data === PLAYER_PAUSED) isPaused = true;
 					else if (data === PLAYER_PLAYING) {
 						if (isLoading) waitForTrailerToPlay();
 						isPaused = false;
@@ -158,14 +172,19 @@
 		else playerFrame?.requestFullscreen();
 	};
 
+	onMount(() => {
+		if (autostart) startTrailer();
+	});
 	onDestroy(resetPlayer);
 </script>
 
 {#if videoId}
-	<div class="overflow-hidden rounded-xl border border-white/[0.06] bg-black">
+	<!-- clip-path, not just overflow-hidden: some browsers let a playing iframe paint past a
+	     rounded overflow-hidden box, which shows YouTube's title bar above the frame -->
+	<div class="overflow-hidden rounded-xl bg-black [clip-path:inset(0_round_0.75rem)]">
 		<div
 			bind:this={playerFrame}
-			class="group/player relative aspect-video w-full overflow-hidden bg-black"
+			class="group/player relative isolate aspect-video w-full overflow-hidden bg-black [clip-path:inset(0)]"
 		>
 			{#if isStarted}
 				<!--
@@ -188,9 +207,9 @@
 						/>
 						<div class="absolute inset-0 flex flex-col items-center justify-center gap-2">
 							<span
-								class="h-8 w-8 animate-spin rounded-full border-2 border-white/20 border-t-[#e8a145]"
+								class="h-8 w-8 animate-spin rounded-full border-2 border-white/20 border-t-white"
 							></span>
-							<span class="text-[10px] uppercase tracking-[0.16em] text-white/60"
+							<span class="font-mono text-label uppercase tracking-[0.16em] text-white/60"
 								>Loading trailer</span
 							>
 						</div>
@@ -240,7 +259,7 @@
 						class="h-full w-full object-cover opacity-80 transition-opacity duration-300 group-hover:opacity-100"
 					/>
 					<span
-						class="absolute left-1/2 top-1/2 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-[#e52020]/90 text-white shadow-[0_8px_24px_rgba(0,0,0,0.5)] transition-transform duration-300 group-hover:scale-110"
+						class="absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-paper text-on-paper shadow-[0_8px_30px_rgb(0_0_0/0.5)] transition-transform duration-300 group-hover:scale-110"
 					>
 						<svg class="ml-0.5 h-5 w-5" viewBox="0 0 24 24" fill="currentColor"
 							><path d="M8 5v14l11-7z" /></svg

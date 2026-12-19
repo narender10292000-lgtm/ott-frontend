@@ -1,85 +1,135 @@
 <script lang="ts">
-	import type { movie as Movie } from '$lib';
+	import { formatCertificate, formatDate, getYear, type movie as Movie } from '$lib';
+	import { spotlight } from '$lib/actions/spotlight';
 
+	// A movie as a ticket: the stub carries the rating, the main part the essentials.
 	export let movie: Movie;
-	export let ottLogos: string[] = [];
+	export let index = 0;
 	export let isActive = false;
 
-	let posterFailed = false;
+	$: number = String(index + 1).padStart(3, '0');
+	$: year = getYear(movie.release_date);
 
-	const formatDate = (dateValue: string) => {
-		const date = new Date(dateValue);
-		if (Number.isNaN(date.getTime())) return dateValue;
-		return date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+	// The poster fills the stub once it has loaded; until then (or if the link is broken)
+	// the stub shows the rating as before.
+	let poster: string | null = null;
+	const loadPoster = (src: string | undefined) => {
+		poster = null;
+		if (!src || typeof window === 'undefined') return; // images only load in the browser
+		const probe = new Image();
+		probe.onload = () => {
+			if (movie.images?.poster === src) poster = src;
+		};
+		probe.src = src;
 	};
+	$: loadPoster(movie.images?.poster);
 </script>
 
 <article
-	class={`group relative flex cursor-pointer items-center gap-2 rounded-2xl border p-2 transition-all duration-300 hover:-translate-y-0.5 active:scale-[0.99] sm:gap-3 sm:p-2.5 ${
-		isActive
-			? 'border-transparent bg-[#23232b] shadow-[0_10px_24px_rgba(0,0,0,0.42)]'
-			: 'border-[#2a2a32] bg-black/20 backdrop-blur-sm hover:border-[#3a3a45] hover:bg-black/40 hover:shadow-[0_10px_22px_rgba(0,0,0,0.35)]'
-	}`}
+	use:spotlight
+	class="ticket group h-full min-h-[13rem] transition duration-500 ease-out lit:-translate-y-1.5 lit:rotate-[0.8deg] lit:bg-paper lit:text-on-paper lit:shadow-lift"
+	class:is-lit={isActive}
 >
 	<div
-		class="relative flex h-[72px] w-[56px] shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#2a2a36] bg-gradient-to-b from-[#2c2c3a] to-[#18181f] text-base font-black tracking-tight text-[#e8a145] sm:h-[84px] sm:w-16"
+		class="ticket-stub p-4 group-lit:border-paper-line sm:p-5 {poster
+			? 'w-32'
+			: 'w-24'} sm:w-[9.5rem]"
 	>
-		{#if movie.images?.poster && !posterFailed}
-			<img
-				src={movie.images.poster}
-				alt={movie.title}
-				onerror={() => (posterFailed = true)}
-				loading="lazy"
-				decoding="async"
-				class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-			/>
+		{#if poster}
+			<div class="absolute inset-0 overflow-hidden rounded-l-ticket">
+				<img src={poster} alt="" class="poster-in h-full w-full object-cover" />
+				<!-- rating and certificate stay on the ticket, printed over the poster -->
+				<div class="absolute inset-x-2 bottom-2 flex flex-wrap items-center gap-1">
+					{#if movie.rating}
+						<span
+							class="rounded-md bg-on-paper/80 px-1.5 py-0.5 font-display text-[0.9375rem] font-extrabold text-paper backdrop-blur"
+							>★ {movie.rating}</span
+						>
+					{/if}
+					{#if movie.content_rating}
+						<span
+							class="rounded-md bg-paper/90 px-1.5 py-0.5 font-mono text-[0.6875rem] font-bold uppercase text-on-paper"
+							>{formatCertificate(movie.content_rating)}</span
+						>
+					{/if}
+				</div>
+			</div>
 		{:else}
-			{movie.title.slice(0, 2).toUpperCase()}
+			<span class="ticket-label opacity-60">Rating</span>
+			<span
+				class="font-display text-[2.5rem] font-extrabold leading-none tracking-[-0.05em] sm:text-[3.5rem]"
+				>{movie.rating ?? '–'}</span
+			>
+			<span class="ticket-label opacity-60">
+				{movie.content_rating ? `Rated ${formatCertificate(movie.content_rating)}` : 'Unrated'}
+			</span>
 		{/if}
 	</div>
 
-	<div
-		class="pointer-events-none absolute inset-0 z-10 flex items-end rounded-2xl bg-gradient-to-t from-black/80 via-black/60 to-transparent px-3 pb-2.5 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-	>
-		<p class="line-clamp-2 text-[10px] leading-relaxed text-[#a0a0b8] sm:text-[11px]">
-			{movie.description}
-		</p>
-	</div>
-
-	<div class="min-w-0 flex-1">
-		<div class="flex items-center gap-2">
-			<h3
-				class="min-w-0 flex-1 truncate text-[13px] font-semibold leading-snug text-[#eeeef8] sm:text-sm"
-			>
-				{movie.title}
-			</h3>
-			{#if movie.tags?.length}
-				<span
-					class="shrink-0 rounded-full border border-[#35354a] bg-[#151522] px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.12em] text-[#b7b9d3]"
+	<div class="flex min-w-0 flex-1 flex-col p-4 sm:p-5">
+		<div class="flex items-start justify-between gap-3">
+			<div class="min-w-0">
+				<p class="ticket-label opacity-60">No. {number}{year ? ` · ${year}` : ''}</p>
+				<h3
+					class="mt-2 font-display text-[1.375rem] font-extrabold leading-[1.02] tracking-[-0.04em] sm:text-[1.75rem]"
 				>
-					{movie.tags[0]}
+					{movie.title}
+				</h3>
+				{#if movie.languages?.length}
+					<p class="mt-1.5 truncate text-small opacity-60">{movie.languages.join(' · ')}</p>
+				{/if}
+			</div>
+			{#if movie.trailer_url}
+				<span
+					class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-paper text-on-paper group-lit:bg-on-paper group-lit:text-paper sm:h-11 sm:w-11"
+					title="Has a trailer"
+				>
+					<svg class="ml-0.5 h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"
+						><path d="M8 5v14l11-7z" /></svg
+					>
+					<span class="sr-only">Has a trailer</span>
 				</span>
 			{/if}
 		</div>
-		<p class="mt-0.1 truncate text-[10px] sm:text-[11px]">
-			Starring - {Object.values(movie.cast ?? {}).join(' • ')}
-		</p>
-		<p class="truncate text-[9px] text-[#c4c4e0] sm:text-[10px]">
-			Director - {movie.director}
-		</p>
-		<div class="mt-1 flex items-center gap-1.5 sm:mt-2.5">
-			{#each ottLogos as ott}
-				<img
-					src="/{ott}.png"
-					alt={ott}
-					loading="lazy"
-					decoding="async"
-					class="h-3.5 w-3.5 rounded-sm object-contain opacity-90"
-				/>
-			{/each}
-			<span class="ml-auto text-[9px] tabular-nums text-[#e8a145] sm:text-[10px]"
-				>{formatDate(movie.ott_release_date)}</span
-			>
-		</div>
+
+		{#if movie.description}
+			<p class="mt-2.5 line-clamp-2 text-small opacity-70 sm:line-clamp-3">{movie.description}</p>
+		{/if}
+		{#if movie.tags?.length}
+			<div class="mt-3 flex flex-wrap gap-1.5">
+				{#each movie.tags as tag (tag)}
+					<span class="stamp">{tag}</span>
+				{/each}
+			</div>
+		{/if}
+
+		<!-- the facts, in one row: when it streams, who made it, who is in it -->
+		<dl class="mt-auto grid grid-cols-2 gap-x-4 gap-y-3 pt-4 sm:grid-cols-3">
+			<div class="min-w-0">
+				<dt class="ticket-label opacity-60">Streaming</dt>
+				<dd class="mt-0.5 line-clamp-2 text-small font-semibold">
+					{formatDate(movie.ott_release_date)}
+				</dd>
+			</div>
+			<div class="min-w-0">
+				<dt class="ticket-label opacity-60">Director</dt>
+				<dd class="mt-0.5 line-clamp-2 text-small font-semibold">{movie.director}</dd>
+			</div>
+			<div class="hidden min-w-0 sm:block">
+				<dt class="ticket-label opacity-60">Starring</dt>
+				<dd class="mt-0.5 line-clamp-2 text-small font-semibold">{movie.cast?.actor ?? '–'}</dd>
+			</div>
+		</dl>
 	</div>
 </article>
+
+<style>
+	.poster-in {
+		animation: poster-in 400ms var(--ease-out);
+	}
+	@keyframes poster-in {
+		from {
+			opacity: 0;
+		}
+	}
+</style>
