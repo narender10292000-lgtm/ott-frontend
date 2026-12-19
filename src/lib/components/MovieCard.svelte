@@ -1,23 +1,11 @@
 <script lang="ts">
-	type Movie = {
-		title: string;
-		genre?: string;
-		description: string;
-		release_date: string;
-		ott_release_date: string;
-		director: string;
-		music_director: string;
-		cast: string[] | { [key: string]: string };
-		images?: {
-			poster?: string;
-			still1?: string;
-			still2?: string;
-		};
-	};
+	import type { movie as Movie } from '$lib';
 
 	export let movie: Movie;
 	export let ottLogos: string[] = [];
 	export let isActive = false;
+
+	let posterFailed = false;
 
 	const formatDate = (dateValue: string) => {
 		const date = new Date(dateValue);
@@ -36,10 +24,11 @@
 	<div
 		class="relative flex h-[72px] w-[56px] shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#2a2a36] bg-gradient-to-b from-[#2c2c3a] to-[#18181f] text-base font-black tracking-tight text-[#e8a145] sm:h-[84px] sm:w-16"
 	>
-		{#if movie.images?.poster}
+		{#if movie.images?.poster && !posterFailed}
 			<img
 				src={movie.images.poster}
 				alt={movie.title}
+				onerror={() => (posterFailed = true)}
 				loading="lazy"
 				decoding="async"
 				class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
@@ -64,16 +53,16 @@
 			>
 				{movie.title}
 			</h3>
-			{#if movie.genre}
+			{#if movie.tags?.length}
 				<span
 					class="shrink-0 rounded-full border border-[#35354a] bg-[#151522] px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.12em] text-[#b7b9d3]"
 				>
-					{movie.genre}
+					{movie.tags[0]}
 				</span>
 			{/if}
 		</div>
 		<p class="mt-0.1 truncate text-[10px] sm:text-[11px]">
-			Starring - {(Array.isArray(movie.cast) ? movie.cast : Object.values(movie.cast)).join(' • ')}
+			Starring - {Object.values(movie.cast ?? {}).join(' • ')}
 		</p>
 		<p class="truncate text-[9px] text-[#c4c4e0] sm:text-[10px]">
 			Director - {movie.director}

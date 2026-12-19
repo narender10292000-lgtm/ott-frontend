@@ -1,14 +1,21 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import type { platform as Platform } from '$lib';
+	import { getLocalPlatformLogo, type platform as Platform } from '$lib';
 
 	let { platform }: { platform: Platform } = $props();
+
+	let logoFailed = $state(false);
+	const localLogo = $derived(getLocalPlatformLogo(platform.name));
+	const logoSrc = $derived(logoFailed || !platform.logo_url ? localLogo : platform.logo_url);
+
+	const handleLogoError = () => {
+		logoFailed = true;
+	};
 </script>
 
 <button
 	class="group relative aspect-square w-full overflow-hidden rounded-2xl border border-[#222232] bg-[#0e0e16] transition-all duration-300 hover:-translate-y-1 hover:border-[#e8a145]/40 hover:shadow-[0_20px_48px_rgba(0,0,0,0.6),inset_0_0_0_1px_rgba(232,161,69,0.12)]"
-	onclick={() =>
-		goto(`/movies?ott=${platform.name.replace(/^\//, '').replace(/\.png$/, '')}&id=${platform.id}`)}
+	onclick={() => goto(`/movies?ott=${encodeURIComponent(platform.name)}&id=${platform.id}`)}
 >
 	<!-- top edge highlight -->
 	<div
@@ -28,8 +35,9 @@
 		class="absolute inset-0 flex items-center justify-center px-5 pb-6 pt-2 sm:px-8 sm:pb-10 sm:pt-4"
 	>
 		<img
-			src={platform?.logo_url || platform.logo}
+			src={logoSrc}
 			alt="{platform.name} logo"
+			onerror={handleLogoError}
 			loading="lazy"
 			decoding="async"
 			class="max-h-full max-w-full object-contain transition-transform duration-500 group-hover:scale-105"

@@ -3,30 +3,23 @@
 	import MovieDetailPopup from '$lib/components/MovieDetailPopup.svelte';
 	import { fly } from 'svelte/transition';
 	import { quintOut } from 'svelte/easing';
-	type MovieItem = {
-		title: string;
-		genre: string;
-		description: string;
-		release_date: string;
-		ott_release_date: string;
-		director: string;
-		music_director: string;
-		cast: { actor: string; actress: string };
-		images: { poster: string; still1: string; still2: string };
-		ottLogos: string[];
-		trailer_url?: string;
-		rating?: number;
-		certification?: string;
-		languages?: string[];
-	};
+	import { onMount } from 'svelte';
+	import { toast } from 'svelte-sonner';
+	import type { movie as MovieItem } from '$lib';
+	import type { PageData } from './$types';
 
-	export let data: { movies: MovieItem[]; ott: string | null };
+	export let data: PageData;
 
-	$: movies = (data.movies ?? []) as MovieItem[];
+	$: movies = data.movies ?? [];
 	$: filteredMovies = movies;
-	$: console.log('Filtered Movies:', filteredMovies);
 	let selectedMovie: MovieItem | null = null;
 	let isDetailsOpen = false;
+
+	onMount(() => {
+		if (data.loadError) {
+			toast.error('Failed to load movies. Please try again later.');
+		}
+	});
 
 	const openMovieDetails = (movie: MovieItem) => {
 		selectedMovie = movie;
@@ -49,13 +42,13 @@
 
 		<section>
 			<div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-				{#each [...filteredMovies, ...filteredMovies] as movie}
+				{#each filteredMovies as movie (movie.id)}
 					<button
 						type="button"
 						class="text-left outline-none focus-visible:ring-2 focus-visible:ring-[#e8a145] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0e0e11]"
 						onclick={() => openMovieDetails(movie)}
 					>
-						<MovieCard {movie} isActive={selectedMovie?.title === movie.title && isDetailsOpen} />
+						<MovieCard {movie} isActive={selectedMovie?.id === movie.id && isDetailsOpen} />
 					</button>
 				{/each}
 			</div>
@@ -64,7 +57,7 @@
 </main>
 
 {#if isDetailsOpen && selectedMovie}
-	<MovieDetailPopup movie={selectedMovie} onclose={closeMovieDetails} />
+	<MovieDetailPopup movie={selectedMovie} ott={data.ott} onclose={closeMovieDetails} />
 {/if}
 
 <svelte:head>
