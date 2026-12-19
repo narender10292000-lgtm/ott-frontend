@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';
+	import { untrack } from 'svelte';
 	import { slide } from 'svelte/transition';
 	import { toast } from 'svelte-sonner';
 	import { getYouTubeId, type movie } from '$lib';
@@ -139,6 +140,23 @@
 
 	const error = (key: string) => errors[key]?.[0];
 
+	// "1 picture", "2 pictures"
+	const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`;
+
+	// A red message goes away as soon as that field is fixed, not only on the next Save.
+	$effect(() => {
+		void JSON.stringify(form); // runs again whenever any field changes
+		untrack(() => {
+			const shown = Object.keys(errors);
+			if (!shown.length) return;
+			const stillWrong = validate();
+			const kept = Object.fromEntries(
+				shown.filter((key) => stillWrong[key]).map((key) => [key, errors[key]])
+			);
+			if (Object.keys(kept).length !== shown.length) errors = kept;
+		});
+	});
+
 	const save = async () => {
 		errors = validate();
 		if (Object.keys(errors).length) {
@@ -254,7 +272,7 @@
 			label:
 				Object.keys(validate()).length === 0
 					? 'All required fields filled'
-					: `${Object.keys(validate()).length} required fields to fill`
+					: `${plural(Object.keys(validate()).length, 'required field')} to fill`
 		},
 		{
 			ok: images.of(form.poster_url.trim()) === 'ok',
@@ -269,7 +287,7 @@
 			ok: form.picture_urls.every((u) => !u.trim() || images.of(u.trim()) !== 'broken'),
 			label: form.picture_urls.some((u) => u.trim() && images.of(u.trim()) === 'broken')
 				? 'A picture link is broken'
-				: `${form.picture_urls.filter((u) => u.trim()).length} extra pictures`
+				: plural(form.picture_urls.filter((u) => u.trim()).length, 'extra picture')
 		},
 		{
 			ok: !form.trailer_url.trim() || !!getYouTubeId(form.trailer_url),

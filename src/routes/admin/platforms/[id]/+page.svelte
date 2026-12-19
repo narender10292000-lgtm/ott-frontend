@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';
+	import { untrack } from 'svelte';
 	import { toast } from 'svelte-sonner';
 	import OttCard from '$lib/components/OttCard.svelte';
 	import ChipInput from '$lib/admin/ChipInput.svelte';
@@ -54,6 +55,19 @@
 	$effect(() => images.check(form.logo_url.trim()));
 
 	const error = (key: string) => errors[key]?.[0];
+
+	// A red message goes away as soon as that field is fixed, not only on the next Save.
+	$effect(() => {
+		const nameOk = !!form.name.trim();
+		const logoOk = /^https?:\/\/\S+$/.test(form.logo_url.trim());
+		untrack(() => {
+			const { name, logo_url, ...rest } = errors;
+			const next: FieldErrors = { ...rest };
+			if (name && !nameOk) next.name = name;
+			if (logo_url && !logoOk) next.logo_url = logo_url;
+			if (Object.keys(next).length !== Object.keys(errors).length) errors = next;
+		});
+	});
 
 	const save = async () => {
 		errors = {};
