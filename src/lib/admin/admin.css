@@ -1,5 +1,5 @@
 /*
- * Admin look: the FilmyFlicks logo colors (popcorn orange, red, purple, blue) on a warm
+ * Admin look: the WatzOn logo colors (popcorn orange, red, purple, blue) on a warm
  * cream canvas with white rounded cards, plus small playful touches (tilted number
  * stickers, pill buttons). Scoped under .admin so the public ticket design is untouched.
  */
@@ -49,7 +49,7 @@
 	outline-offset: 2px;
 }
 
-/* "FilmyFlicks" in the logo's gradient */
+/* "WatzOn" in the logo's gradient */
 .a-wordmark {
 	background: var(--a-grad);
 	-webkit-background-clip: text;

@@ -10,7 +10,7 @@
 	let logoUrl = $state<string | null>(null);
 
 	const onmessage = (event: MessageEvent) => {
-		if (event.origin !== location.origin || event.data?.type !== 'filmyflicks-preview') return;
+		if (event.origin !== location.origin || event.data?.type !== 'watzon-preview') return;
 		mode = event.data.mode;
 		item = event.data.movie;
 		ott = event.data.ott;
@@ -19,7 +19,7 @@
 
 	// Tell the editor this frame is ready, so it sends the movie (a message sent earlier would be lost).
 	$effect(() => {
-		window.parent?.postMessage({ type: 'filmyflicks-preview-ready' }, location.origin);
+		window.parent?.postMessage({ type: 'watzon-preview-ready' }, location.origin);
 	});
 </script>
 

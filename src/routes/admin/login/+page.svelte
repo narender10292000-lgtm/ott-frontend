@@ -47,8 +47,8 @@
 	></div>
 
 	<form class="a-card relative w-full max-w-sm !p-8 text-center" onsubmit={signIn}>
-		<img src="/brand/filmyflicks-icon.png" alt="" class="pop mx-auto h-24 w-24 object-contain" />
-		<h1 class="a-wordmark mt-3 text-3xl">FilmyFlicks</h1>
+		<img src="/brand/watzon-icon.png" alt="" class="pop mx-auto h-24 w-24 object-contain" />
+		<h1 class="a-wordmark mt-3 text-3xl">WatzOn</h1>
 		<span class="a-chip mt-2 !px-2.5 !py-0.5 !text-xs">admin</span>
 
 		<div class="mt-8 text-left">

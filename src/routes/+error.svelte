@@ -3,7 +3,7 @@
 </script>
 
 <svelte:head>
-	<title>{$page.status} · FilmyFlicks</title>
+	<title>{$page.status} · WatzOn</title>
 </svelte:head>
 
 <main class="flex min-h-[70vh] items-center justify-center px-5 py-20 text-center">

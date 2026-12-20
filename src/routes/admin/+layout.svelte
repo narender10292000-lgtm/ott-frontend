@@ -48,7 +48,7 @@
 		rel="stylesheet"
 		href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
 	/>
-	<title>Admin · FilmyFlicks</title>
+	<title>Admin · WatzOn</title>
 </svelte:head>
 
 <div class="admin">
@@ -61,8 +61,8 @@
 				class="sticky top-0 hidden h-screen w-60 shrink-0 flex-col gap-1 border-r border-[var(--a-line)] bg-white px-4 py-6 md:flex"
 			>
 				<a href="/admin/movies" class="mb-6 flex items-center gap-2 px-1">
-					<img src="/brand/filmyflicks-icon.png" alt="" class="h-9 w-9 object-contain" />
-					<span class="a-wordmark text-xl">FilmyFlicks</span>
+					<img src="/brand/watzon-icon-sm.png" alt="" class="h-9 w-9 object-contain" />
+					<span class="a-wordmark text-xl">WatzOn</span>
 					<span class="a-chip !px-2 !py-0.5 !text-[11px]">admin</span>
 				</a>
 				{#each nav as item (item.href)}
@@ -97,8 +97,8 @@
 					class="sticky top-0 z-20 flex items-center gap-2 border-b border-[var(--a-line)] bg-white/90 px-4 py-3 backdrop-blur md:hidden"
 				>
 					<a href="/admin/movies" class="flex items-center gap-2">
-						<img src="/brand/filmyflicks-icon.png" alt="" class="h-7 w-7 object-contain" />
-						<span class="a-wordmark text-lg">FilmyFlicks</span>
+						<img src="/brand/watzon-icon-sm.png" alt="" class="h-7 w-7 object-contain" />
+						<span class="a-wordmark text-lg">WatzOn</span>
 						<span class="a-chip !px-2 !py-0.5 !text-[11px]">admin</span>
 					</a>
 					<a

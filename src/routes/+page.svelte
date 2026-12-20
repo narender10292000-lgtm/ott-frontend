@@ -18,7 +18,7 @@
 </script>
 
 <svelte:head>
-	<title>FilmyFlicks · Pick your screen</title>
+	<title>WatzOn · Pick your screen</title>
 </svelte:head>
 
 <main class="pb-20">

@@ -243,7 +243,7 @@
 	const sendPreview = () => {
 		frame?.contentWindow?.postMessage(
 			{
-				type: 'filmyflicks-preview',
+				type: 'watzon-preview',
 				mode: previewMode,
 				movie: $state.snapshot(previewMovie),
 				ott: firstPlatform?.name ?? null,
@@ -261,7 +261,7 @@
 
 	// The frame says when it's ready to receive the movie.
 	const onmessage = (event: MessageEvent) => {
-		if (event.origin === location.origin && event.data?.type === 'filmyflicks-preview-ready') {
+		if (event.origin === location.origin && event.data?.type === 'watzon-preview-ready') {
 			sendPreview();
 		}
 	};
