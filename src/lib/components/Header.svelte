@@ -7,12 +7,11 @@
 
 <header class="sticky top-0 z-40 border-b border-line bg-canvas/85 backdrop-blur-xl">
 	<div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5 sm:px-8 lg:px-12">
-		<a
-			href="/"
-			class="font-display text-[1.25rem] font-extrabold tracking-[-0.03em]"
-			aria-label="FilmyFlicks home"
-		>
-			FilmyFlicks
+		<a href="/" class="flex items-center gap-2.5" aria-label="WatzOn home">
+			<img src="/brand/watzon-icon-sm.png" alt="" class="h-9 w-auto" width="38" height="36" />
+			<span class="wordmark font-display text-[1.35rem] font-extrabold tracking-[-0.03em]"
+				>WatzOn</span
+			>
 		</a>
 
 		{#if isHome}

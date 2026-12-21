@@ -65,7 +65,7 @@
 
 <header class="a-hero">
 	<div class="a-hero-icon"><Icon name="tag" size={26} /></div>
-	<div class="min-w-0 flex-1">
+	<div class="a-hero-text">
 		<h1 class="a-h1">Tags</h1>
 		<p class="a-hero-count">
 			<b>{loading ? '…' : tags.length}</b> tags across movies and platforms

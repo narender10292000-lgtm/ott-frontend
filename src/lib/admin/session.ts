@@ -1,7 +1,7 @@
 import { browser } from '$app/environment';
 
 // The sign-in token lives only in this browser tab (sessionStorage): closing the tab signs you out.
-const KEY = 'filmyflicks-admin-token';
+const KEY = 'watzon-admin-token';
 
 export const getToken = (): string | null => {
 	if (!browser) return null;

@@ -117,7 +117,7 @@
 </script>
 
 <svelte:head>
-	<title>{platformName} · FilmyFlicks</title>
+	<title>{platformName} · WatzOn</title>
 </svelte:head>
 
 <main class="mx-auto max-w-7xl px-5 pb-20 sm:px-8 lg:px-12">

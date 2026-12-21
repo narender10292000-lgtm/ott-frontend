@@ -37,11 +37,12 @@
 			<div
 				class="mx-auto flex max-w-7xl flex-col gap-2 px-5 font-mono sm:px-8 lg:px-12 text-label uppercase tracking-[0.12em] text-ink-faint sm:flex-row sm:items-center sm:justify-between"
 			>
-				<p>
-					<span
-						class="font-display text-small font-extrabold normal-case tracking-tight text-ink-muted"
-						>FilmyFlicks</span
-					> · A movie guide for streaming
+				<p class="flex items-center gap-2">
+					<img src="/brand/watzon-icon-sm.png" alt="" class="h-6 w-auto" width="26" height="24" />
+					<span class="wordmark font-display text-small font-extrabold normal-case tracking-tight"
+						>WatzOn</span
+					>
+					· A movie guide for streaming
 				</p>
 				<p>Trailers play from YouTube · we don't stream movies</p>
 			</div>

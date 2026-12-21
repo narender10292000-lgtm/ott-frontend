@@ -243,7 +243,7 @@
 	const sendPreview = () => {
 		frame?.contentWindow?.postMessage(
 			{
-				type: 'filmyflicks-preview',
+				type: 'watzon-preview',
 				mode: previewMode,
 				movie: $state.snapshot(previewMovie),
 				ott: firstPlatform?.name ?? null,
@@ -261,7 +261,7 @@
 
 	// The frame says when it's ready to receive the movie.
 	const onmessage = (event: MessageEvent) => {
-		if (event.origin === location.origin && event.data?.type === 'filmyflicks-preview-ready') {
+		if (event.origin === location.origin && event.data?.type === 'watzon-preview-ready') {
 			sendPreview();
 		}
 	};
@@ -309,7 +309,7 @@
 
 <header class="a-hero">
 	<div class="a-hero-icon"><Icon name="film" size={26} /></div>
-	<div class="min-w-0 flex-1">
+	<div class="a-hero-text">
 		<a
 			href="/admin/movies"
 			class="inline-flex items-center gap-1 text-sm font-semibold a-muted hover:text-[var(--a-purple)]"

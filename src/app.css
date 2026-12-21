@@ -160,3 +160,18 @@
 		transition-duration: 0.01ms !important;
 	}
 }
+
+/* "WatzOn" in the logo's red, purple and blue gradient */
+.wordmark {
+	background: linear-gradient(
+		90deg,
+		#ee1c25 0%,
+		#c0176a 28%,
+		#7a2ba8 48%,
+		#1668d8 68%,
+		#0a6fd8 100%
+	);
+	-webkit-background-clip: text;
+	background-clip: text;
+	color: transparent;
+}
