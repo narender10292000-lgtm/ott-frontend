@@ -309,7 +309,7 @@
 
 <header class="a-hero">
 	<div class="a-hero-icon"><Icon name="film" size={26} /></div>
-	<div class="min-w-0 flex-1">
+	<div class="a-hero-text">
 		<a
 			href="/admin/movies"
 			class="inline-flex items-center gap-1 text-sm font-semibold a-muted hover:text-[var(--a-purple)]"
